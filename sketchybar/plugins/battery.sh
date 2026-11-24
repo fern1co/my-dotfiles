@@ -1,32 +1,32 @@
-#!/bin/bash
+#!/usr/bin/env bash
+# ~/.config/sketchybar/plugins/battery.sh
+
 source "$HOME/.config/sketchybar/colors.sh"
+source "$HOME/.config/sketchybar/icons.sh"
 
-PCT=$(pmset -g batt | grep -o "[0-9]*%" | cut -d% -f1)
-CHARGING=$(pmset -g batt | grep "AC Power")
-FONT="Hack Nerd Font"
+PCT=$(pmset -g batt | grep -Eo "\d+%" | head -1 | sed 's/%//')
+CHARGING=$(pmset -g batt | grep -c "AC Power")
 
-if [ -n "$CHARGING" ]; then
-  ICON="󰂄"
-  COLOR=$GREEN
-elif [ "$PCT" -lt 10 ]; then
-  ICON="󰁺"
-  COLOR=$RED
-elif [ "$PCT" -lt 15 ]; then
-  ICON="󰁻"
-  COLOR=$RED
-elif [ "$PCT" -lt 30 ]; then
-  ICON="󰁼 "
-  COLOR=$YELLOW
-elif [ "$PCT" -lt 60 ]; then
-  ICON="󰁿"
-  COLOR=$YELLOW
-else
-  ICON="󰂂"
-  COLOR=$GREEN
+if [[ -z "$PCT" ]]; then
+  sketchybar --set battery icon="$ICON_BATT_50" icon.color=$DIM label="—"
+  exit 0
 fi
 
-sketchybar --set $NAME \
-  label="${ICON} ${PCT}%" \
-  label.color=$COLOR \
-  icon.font="Hack Nerd Font:Bold:22.0" \
-  label.font="$FONT:Semibold:16.0"
+# Glyph + color por nivel
+if [[ $CHARGING -gt 0 ]]; then
+  ICON="$ICON_BATT_CHARGE"
+  COLOR=$NEON
+elif [[ $PCT -ge 90 ]]; then
+  ICON="$ICON_BATT_100"; COLOR=$OK
+elif [[ $PCT -ge 65 ]]; then
+  ICON="$ICON_BATT_75"; COLOR=$OK
+elif [[ $PCT -ge 40 ]]; then
+  ICON="$ICON_BATT_50"; COLOR=$WARN
+elif [[ $PCT -ge 15 ]]; then
+  ICON="$ICON_BATT_25"; COLOR=$WARN
+else
+  ICON="$ICON_BATT_0"; COLOR=$CRIT
+fi
+
+sketchybar --set battery icon="$ICON" icon.color=$COLOR             \
+                         label="${PCT}%" label.color=$COLOR

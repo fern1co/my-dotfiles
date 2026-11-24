@@ -82,7 +82,7 @@ in {
     oh-my-zsh = {
       enable = true;
       theme = "gnzh";
-      plugins = [ "git" "docker" "npm" "pip"];
+      plugins = [ "git"];
     };
   };
 

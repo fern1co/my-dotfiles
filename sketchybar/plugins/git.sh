@@ -1,31 +1,54 @@
-#!/bin/bash
+#!/usr/bin/env bash
+# ~/.config/sketchybar/plugins/git.sh
+# Branch + counts del repo cuyo path está en ~/.cache/git-current
+# (escrito por alias `cdg` en tu shell — ver README)
+
 source "$HOME/.config/sketchybar/colors.sh"
 
-# Obtener directorio del front app
-APP_PATH=$(yabai -m query --windows --window 2>/dev/null |
-  jq -r '.["app"]' 2>/dev/null)
+REPO_PATH=$(cat "$HOME/.cache/git-current" 2>/dev/null)
 
-# Detectar git repo desde CWD o directorios comunes
-GIT_DIR=$(git -C "$HOME" rev-parse --show-toplevel 2>/dev/null)
-
-if [ -z "$GIT_DIR" ]; then
-  sketchybar --set $NAME drawing=off
+if [[ -z "$REPO_PATH" || ! -d "$REPO_PATH/.git" ]]; then
+  for it in git_lb git_g git git_add git_del git_rb; do
+    sketchybar --set $it drawing=off
+  done
   exit 0
 fi
 
-BRANCH=$(git -C "$GIT_DIR" branch --show-current 2>/dev/null)
-STATS=$(git -C "$GIT_DIR" diff --shortstat 2>/dev/null)
+cd "$REPO_PATH" || exit 0
+BRANCH=$(git branch --show-current 2>/dev/null)
+[[ -z "$BRANCH" ]] && BRANCH=$(git rev-parse --short HEAD 2>/dev/null)
 
-INSERTIONS=$(echo "$STATS" | grep -o "[0-9]* insertion" | awk '{print $1}')
-DELETIONS=$(echo "$STATS" | grep -o "[0-9]* deletion" | awk '{print $1}')
+# Truncate long branch names (max 20 chars + ellipsis)
+MAX_LEN=20
+if [[ ${#BRANCH} -gt $MAX_LEN ]]; then
+  BRANCH="${BRANCH:0:$((MAX_LEN-1))}…"
+fi
 
-INSERTIONS=${INSERTIONS:-0}
-DELETIONS=${DELETIONS:-0}
+ADDED=$(git status --porcelain 2>/dev/null | grep -c '^.[MA?]')
+DELETED=$(git status --porcelain 2>/dev/null | grep -c '^.D')
+AHEAD=$(git rev-list --count '@{u}..HEAD' 2>/dev/null || echo 0)
+BEHIND=$(git rev-list --count 'HEAD..@{u}' 2>/dev/null || echo 0)
 
-LABEL="$BRANCH"
-[ "$INSERTIONS" -gt 0 ] && LABEL="$LABEL +$INSERTIONS"
-[ "$DELETIONS" -gt 0 ] && LABEL="$LABEL -$DELETIONS"
+# Show all wrappers
+for it in git_lb git_g git git_rb; do
+  sketchybar --set $it drawing=on
+done
 
-sketchybar --set $NAME \
-  drawing=on \
-  label="$LABEL"
+# Branch name (white)
+sketchybar --set git label="$BRANCH"
+
+# +N (added) — orange/warn
+ADD_TOTAL=$((ADDED + AHEAD))
+if [[ $ADD_TOTAL -gt 0 ]]; then
+  sketchybar --set git_add drawing=on label="+$ADD_TOTAL"
+else
+  sketchybar --set git_add drawing=off
+fi
+
+# -N (deleted/behind) — red/crit
+DEL_TOTAL=$((DELETED + BEHIND))
+if [[ $DEL_TOTAL -gt 0 ]]; then
+  sketchybar --set git_del drawing=on label="-$DEL_TOTAL"
+else
+  sketchybar --set git_del drawing=off
+fi

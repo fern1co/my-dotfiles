@@ -1,24 +1,24 @@
-#!/bin/bash
+#!/usr/bin/env bash
+# ~/.config/sketchybar/plugins/spaces.sh
+# Resalta el space yabai activo con underline glow + label en NEON.
+# sketchybar inyecta SELECTED=true|false para items tipo `space`.
+
 source "$HOME/.config/sketchybar/colors.sh"
 
-SPACE_IDX=$1
-ACCENT_COLOR=$2
-
-# Solo actualiza el space específico, no todos los items
-if [ "$SELECTED" = "true" ]; then
-  sketchybar --set space.$SPACE_IDX \
-    label.color=$BRIGHT \
-    background.color=$SURFACE \
-    background.border_color=$BORDER \
-    background.padding_left=8 \
-    background.padding_right=8 \
-    icon.color=$ACCENT_COLOR
+if [[ "$SELECTED" == "true" ]]; then
+  sketchybar --set "$NAME"                                          \
+    label.color=$NEON                                               \
+    label.font="JetBrains Mono:Heavy:14.0"                          \
+    background.drawing=on                                           \
+    background.color=$NEON                                          \
+    background.border_color=$NEON                                   \
+    background.border_width=0                                       \
+    background.height=3                                             \
+    background.y_offset=-18                                         \
+    background.corner_radius=2
 else
-  sketchybar --set space.$SPACE_IDX \
-    label.color=$SUBTLE \
-    background.color=$TRANSPARENT \
-    background.border_color=$TRANSPARENT \
-    background.padding_left=6 \
-    background.padding_right=6 \
-    icon.color=$MUTED
+  sketchybar --set "$NAME"                                          \
+    label.color=$DIM                                                \
+    label.font="JetBrains Mono:Bold:11.0"                           \
+    background.drawing=off
 fi
