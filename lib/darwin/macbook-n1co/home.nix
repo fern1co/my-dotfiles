@@ -16,6 +16,7 @@
   home.packages = with pkgs; [
     sqlcmd
     kubectx # includes kubectx and kubens
+    (callPackage ../../packages/claude-powerline.nix {})
   ];
 
   # Add ~/.local/bin to PATH (claude, and other user-installed tools)
@@ -25,6 +26,29 @@
   # so edits apply with `sketchybar --reload` without a rebuild.
   xdg.configFile."sketchybar".source =
     config.lib.file.mkOutOfStoreSymlink "/Users/${username}/Documents/DevOps/my-dotfiles/sketchybar";
+
+  # Claude Code statusline. ~/.claude/claude-powerline.json, if present, wins over this.
+  xdg.configFile."claude-powerline/config.json".text = builtins.toJSON {
+    theme = "tokyo-night"; # same palette as sketchybar
+    display.style = "powerline";
+  };
+
+  # Claude Code writes to settings.json itself, so it can't be a read-only link:
+  # add the statusline only when none is set, and keep everything else.
+  home.activation.claudePowerline = lib.hm.dag.entryAfter ["writeBoundary"] ''
+    settings="$HOME/.claude/settings.json"
+    if [ ! -s "$settings" ]; then
+      run mkdir -p "$HOME/.claude"
+      [ -n "''${DRY_RUN:-}" ] || echo '{}' > "$settings"
+    fi
+    if updated=$(${pkgs.jq}/bin/jq \
+      --arg cmd "/etc/profiles/per-user/${username}/bin/claude-powerline" \
+      '.statusLine //= {type: "command", command: $cmd}' "$settings"); then
+      [ -n "''${DRY_RUN:-}" ] || printf '%s\n' "$updated" > "$settings"
+    else
+      warnEcho "Could not read $settings; claude-powerline was not enabled"
+    fi
+  '';
 
   # Kubernetes aliases
   home.shellAliases = {
