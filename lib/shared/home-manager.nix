@@ -38,10 +38,8 @@ in {
       nss
     ];
 
-    # Project-specific aliases (module provides standard ones)
-    shellAliases = {
-      #"dotnet-ef" = "$HOME/.dotnet/tools/dotnet-ef";
-    };
+    # shellAliases is left unset on purpose: setting it here, even to {}, replaces
+    # the module's standard aliases. Add extra ones through home.shellAliases.
 
     # Project-specific session variables (module provides EDITOR, etc.)
     sessionVariables = {
