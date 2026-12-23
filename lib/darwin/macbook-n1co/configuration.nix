@@ -65,6 +65,18 @@ in {
   # nix-darwin replaces /etc/zprofile, so /etc/paths.d (Homebrew) is no longer read
   environment.systemPath = pkgs.lib.mkAfter ["/opt/homebrew/bin"];
 
+  # Leapp is not in nixpkgs, and its pritunl-client sets up no app or background
+  # service on macOS. Homebrew itself must already be installed; anything installed
+  # with brew by hand is left alone.
+  homebrew = {
+    enable = true;
+    onActivation.cleanup = "none";
+    casks = [
+      "leapp"
+      "pritunl"
+    ];
+  };
+
   security.pam.services.sudo_local.touchIdAuth = true;
   security.pam.services.sudo_local.reattach = true;
 
