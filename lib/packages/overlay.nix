@@ -1,3 +1,3 @@
 final: prev: {
-  papermc = prev.callPackage ./papermc.nix { };
+  papermc = prev.callPackage ./papermc.nix {};
 }

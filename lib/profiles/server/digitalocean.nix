@@ -1,8 +1,12 @@
 # DigitalOcean-specific server profile
 # Optimized for DigitalOcean droplets
-{ config, pkgs, lib, modulesPath, ... }:
-
 {
+  config,
+  pkgs,
+  lib,
+  modulesPath,
+  ...
+}: {
   imports = [
     (modulesPath + "/virtualisation/digital-ocean-config.nix")
   ];
@@ -21,5 +25,5 @@
   i18n.defaultLocale = lib.mkDefault "en_US.UTF-8";
 
   # Common firewall ports for web services
-  networking.firewall.allowedTCPPorts = lib.mkDefault [ 22 80 443 ];
+  networking.firewall.allowedTCPPorts = lib.mkDefault [22 80 443];
 }

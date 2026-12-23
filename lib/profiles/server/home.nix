@@ -1,16 +1,18 @@
 # Server Profile
 # Minimal server environment with essential tools only
-
-{ pkgs, ... }:
-
-{
+{pkgs, ...}: {
   home.packages = with pkgs; [
     # Essential Tools
-    vim git curl wget
-    htop tree
+    vim
+    git
+    curl
+    wget
+    htop
+    tree
 
     # Sysadmin Tools
-    sops age
+    sops
+    age
   ];
 
   programs = {

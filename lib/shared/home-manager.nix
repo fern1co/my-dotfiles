@@ -1,9 +1,12 @@
-{ inputs, homeManagerModules }:{git}:{ pkgs, ...}:
-let
+{
+  inputs,
+  homeManagerModules,
+}: {git}: {pkgs, ...}: let
   system = pkgs.system;
-  dotnet = (with pkgs.dotnetCorePackages; combinePackages [
+  dotnet = with pkgs.dotnetCorePackages;
+    combinePackages [
       sdk_8_0
-    ]);
+    ];
 in {
   # Import home-manager modules for unified configuration
   # Path passed from lib/default.nix to avoid relative path resolution issues
@@ -16,15 +19,15 @@ in {
     enable = true;
 
     # Languages used in this environment
-    languages = [ "go" "python" ];
+    languages = ["go" "python"];
 
     # Enable all tool categories
     tools = {
-      vcs = true;        # git, gh, lazygit
-      editors = true;    # neovim
-      terminals = true;  # tmux
-      utils = true;      # fd, jq, ripgrep, bat, fzf, lsd, bottom
-      network = true;    # curl, wget
+      vcs = true; # git, gh, lazygit
+      editors = true; # neovim
+      terminals = true; # tmux
+      utils = true; # fd, jq, ripgrep, bat, fzf, lsd, bottom
+      network = true; # curl, wget
       containers = true; # kubectl, k9s, helm, lazydocker
     };
 
@@ -38,7 +41,6 @@ in {
     # Project-specific aliases (module provides standard ones)
     shellAliases = {
       #"dotnet-ef" = "$HOME/.dotnet/tools/dotnet-ef";
-
     };
 
     # Project-specific session variables (module provides EDITOR, etc.)
@@ -82,7 +84,7 @@ in {
     oh-my-zsh = {
       enable = true;
       theme = "gnzh";
-      plugins = [ "git"];
+      plugins = ["git"];
     };
     initContent = ''
       # cd + notify sketchybar git item
@@ -116,7 +118,7 @@ in {
       shell = {
         shortCut = "Shift-V";
         description = "Pod Shell";
-        scopes = [ "po" ];
+        scopes = ["po"];
         command = "kubectl";
         background = false;
         args = [

@@ -1,11 +1,14 @@
 # Base profile - Common configuration for all systems
 # This module provides fundamental settings shared across all machines
-{ config, pkgs, lib, ... }:
-
 {
+  config,
+  pkgs,
+  lib,
+  ...
+}: {
   # Enable flakes and nix-command
   nix.settings = {
-    experimental-features = [ "nix-command" "flakes" ];
+    experimental-features = ["nix-command" "flakes"];
   };
 
   # Optimize storage (correct option for nix-darwin)

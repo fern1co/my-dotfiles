@@ -1,8 +1,10 @@
-{ config, lib, pkgs, ... }:
-
-with lib;
-
-let
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+with lib; let
   cfg = config.services.yabai;
 
   # Generate yabai configuration
@@ -21,39 +23,54 @@ let
     yabai -m config window_gap     ${toString cfg.gaps.window}
 
     # Window settings
-    yabai -m config window_opacity ${if cfg.windowOpacity.enable then "on" else "off"}
+    yabai -m config window_opacity ${
+      if cfg.windowOpacity.enable
+      then "on"
+      else "off"
+    }
     ${optionalString cfg.windowOpacity.enable ''
       yabai -m config active_window_opacity   ${toString cfg.windowOpacity.active}
       yabai -m config normal_window_opacity   ${toString cfg.windowOpacity.normal}
     ''}
 
     # Mouse settings
-    yabai -m config mouse_follows_focus ${if cfg.mouseFollowsFocus then "on" else "off"}
+    yabai -m config mouse_follows_focus ${
+      if cfg.mouseFollowsFocus
+      then "on"
+      else "off"
+    }
     yabai -m config focus_follows_mouse ${cfg.focusFollowsMouse}
 
     # Split ratios
-    yabai -m config auto_balance ${if cfg.autoBalance then "on" else "off"}
+    yabai -m config auto_balance ${
+      if cfg.autoBalance
+      then "on"
+      else "off"
+    }
     yabai -m config split_ratio ${toString cfg.splitRatio}
 
     # Window borders (requires SIP disabled)
     ${optionalString cfg.border.enable ''
-      yabai -m config window_border ${if cfg.border.enable then "on" else "off"}
+      yabai -m config window_border ${
+        if cfg.border.enable
+        then "on"
+        else "off"
+      }
       yabai -m config window_border_width ${toString cfg.border.width}
       yabai -m config active_window_border_color ${cfg.border.activeColor}
       yabai -m config normal_window_border_color ${cfg.border.normalColor}
     ''}
 
     # Disable management for specific apps
-    ${concatStringsSep "\n" (map (app:
-      "yabai -m rule --add app='^${app}$' manage=off"
-    ) cfg.disabledApps)}
+    ${concatStringsSep "\n" (map (
+        app: "yabai -m rule --add app='^${app}$' manage=off"
+      )
+      cfg.disabledApps)}
 
     # Extra configuration
     ${cfg.extraConfig}
   '';
-
-in
-{
+in {
   options.services.yabai = {
     enable = mkEnableOption "Yabai tiling window manager";
 
@@ -64,13 +81,13 @@ in
     };
 
     layout = mkOption {
-      type = types.enum [ "bsp" "stack" "float" ];
+      type = types.enum ["bsp" "stack" "float"];
       default = "bsp";
       description = "Default window layout algorithm.";
     };
 
     windowPlacement = mkOption {
-      type = types.enum [ "first_child" "second_child" ];
+      type = types.enum ["first_child" "second_child"];
       default = "second_child";
       description = "New window spawn position.";
     };
@@ -160,7 +177,7 @@ in
     };
 
     focusFollowsMouse = mkOption {
-      type = types.enum [ "off" "autoraise" "autofocus" ];
+      type = types.enum ["off" "autoraise" "autofocus"];
       default = "off";
       description = "Make window focus follow mouse.";
     };
@@ -185,7 +202,7 @@ in
         "Archive Utility"
         "Calculator"
       ];
-      example = [ "Steam" "GIMP" ];
+      example = ["Steam" "GIMP"];
       description = "Applications to not manage with yabai.";
     };
 
@@ -202,7 +219,7 @@ in
   };
 
   config = mkIf cfg.enable {
-    environment.systemPackages = [ cfg.package ];
+    environment.systemPackages = [cfg.package];
 
     # Create yabai configuration
     environment.etc."yabai/yabairc" = {

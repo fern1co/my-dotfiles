@@ -1,33 +1,46 @@
-{ config, lib, pkgs, ... }:
-
-with lib;
-
-let
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+with lib; let
   cfg = config.programs.aerospace;
 
   # Convert Nix configuration to TOML format for aerospace
-  toTOML = attrs:
-    let
-      toTOMLValue = v:
-        if isBool v then (if v then "true" else "false")
-        else if isInt v then toString v
-        else if isString v then ''"${v}"''
-        else if isList v then "[${concatStringsSep ", " (map toTOMLValue v)}]"
-        else if isAttrs v then toTOMLAttrs v
-        else throw "Unsupported type for TOML conversion";
+  toTOML = attrs: let
+    toTOMLValue = v:
+      if isBool v
+      then
+        (
+          if v
+          then "true"
+          else "false"
+        )
+      else if isInt v
+      then toString v
+      else if isString v
+      then ''"${v}"''
+      else if isList v
+      then "[${concatStringsSep ", " (map toTOMLValue v)}]"
+      else if isAttrs v
+      then toTOMLAttrs v
+      else throw "Unsupported type for TOML conversion";
 
-      toTOMLAttrs = attrs:
-        let
-          lines = mapAttrsToList (k: v: "${k} = ${toTOMLValue v}") attrs;
-        in "{ ${concatStringsSep ", " lines} }";
-    in
-      concatStringsSep "\n" (mapAttrsToList (k: v:
-        if isAttrs v then ''
-          [${k}]
-          ${concatStringsSep "\n" (mapAttrsToList (k2: v2: "${k2} = ${toTOMLValue v2}") v)}
-        ''
-        else "${k} = ${toTOMLValue v}"
-      ) attrs);
+    toTOMLAttrs = attrs: let
+      lines = mapAttrsToList (k: v: "${k} = ${toTOMLValue v}") attrs;
+    in "{ ${concatStringsSep ", " lines} }";
+  in
+    concatStringsSep "\n" (mapAttrsToList (
+        k: v:
+          if isAttrs v
+          then ''
+            [${k}]
+            ${concatStringsSep "\n" (mapAttrsToList (k2: v2: "${k2} = ${toTOMLValue v2}") v)}
+          ''
+          else "${k} = ${toTOMLValue v}"
+      )
+      attrs);
 
   # Default keybindings for aerospace
   defaultKeybindings = {
@@ -60,9 +73,7 @@ let
     "alt-shift-4" = "move-node-to-workspace 4";
     "alt-shift-5" = "move-node-to-workspace 5";
   };
-
-in
-{
+in {
   options.programs.aerospace = {
     enable = mkEnableOption "AeroSpace tiling window manager";
 
@@ -136,12 +147,12 @@ in
 
     workspaces = mkOption {
       type = types.listOf types.int;
-      default = [ 1 2 3 4 5 ];
+      default = [1 2 3 4 5];
       description = "List of workspace numbers to configure.";
     };
 
     autoLayout = mkOption {
-      type = types.enum [ "tiles" "accordion" "horizontal" "vertical" ];
+      type = types.enum ["tiles" "accordion" "horizontal" "vertical"];
       default = "tiles";
       description = "Default automatic layout algorithm.";
     };
@@ -171,7 +182,7 @@ in
 
   config = mkIf cfg.enable {
     # Install aerospace package
-    environment.systemPackages = [ cfg.package ];
+    environment.systemPackages = [cfg.package];
 
     # Create aerospace configuration file
     home-manager.users = mkIf config.home-manager.useGlobalPkgs {
@@ -181,7 +192,11 @@ in
           # See: https://github.com/nikitabobko/AeroSpace
 
           # Basic settings
-          start-at-login = ${if cfg.startAtLogin then "true" else "false"}
+          start-at-login = ${
+            if cfg.startAtLogin
+            then "true"
+            else "false"
+          }
           enable-normalization-flatten-containers = true
           enable-normalization-opposite-orientation-for-nested-containers = true
 
@@ -213,7 +228,7 @@ in
     # Create Launch Agent for aerospace
     launchd.user.agents.aerospace = mkIf cfg.startAtLogin {
       serviceConfig = {
-        ProgramArguments = [ "${cfg.package}/bin/aerospace" ];
+        ProgramArguments = ["${cfg.package}/bin/aerospace"];
         RunAtLoad = true;
         KeepAlive = true;
         ProcessType = "Interactive";
@@ -244,7 +259,7 @@ in
   };
 
   meta = {
-    maintainers = [ "ferock" ];
+    maintainers = ["ferock"];
     doc = ./aerospace.md;
   };
 }

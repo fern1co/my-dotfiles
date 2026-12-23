@@ -8,8 +8,8 @@
     flake-parts.url = "github:hercules-ci/flake-parts";
     home-manager.url = "github:nix-community/home-manager";
     nixvim = {
-    	url = "github:nix-community/nixvim";
-	    inputs.nixpkgs.follows = "nixpkgs";
+      url = "github:nix-community/nixvim";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
     catppuccin.url = "github:catppuccin/nix";
     sops-nix = {
@@ -27,57 +27,61 @@
     };
   };
 
-  outputs = inputs@{ self, flake-parts, ... }:
-    let
+  outputs = inputs @ {
+    self,
+    flake-parts,
+    ...
+  }: let
     mkDarwin = self.lib.mkDarwin {};
     mkNixos = self.lib.mkNixos {};
     # Import host configurations
     hosts = import ./hosts.nix;
   in
-    flake-parts.lib.mkFlake { inherit inputs; } {
+    flake-parts.lib.mkFlake {inherit inputs;} {
       flake = {
         darwinConfigurations = {
-            aarch64 = self.lib.mkDarwin {
-                system = "aarch64-darwin";
-                configPath = ./lib/darwin/configuration.nix;
+          aarch64 = self.lib.mkDarwin {
+            system = "aarch64-darwin";
+            configPath = ./lib/darwin/configuration.nix;
+          };
+          x86_64 = self.lib.mkDarwin {
+            system = "x86_64-darwin";
+            configPath = ./lib/darwin/configuration.nix;
+          };
+          macbook-n1co = self.lib.mkDarwin {
+            system = "aarch64-darwin";
+            configPath = ./lib/darwin/macbook-n1co/configuration.nix;
+            username = "fernando.carbajal";
+          };
+          macbook-pro = self.lib.mkDarwin {
+            system = "x86_64-darwin";
+            configPath = ./lib/darwin/macbook-pro/configuration.nix;
+            username = "fcarbajalm07";
+            # Personal git identity for this machine (matches macbook-pro/home.nix)
+            git = {
+              userName = "ferock";
+              userEmail = "ferock07@gmail.com";
             };
-            x86_64 = self.lib.mkDarwin { 
-                system = "x86_64-darwin";
-                configPath = ./lib/darwin/configuration.nix;
-            };
-            macbook-n1co = self.lib.mkDarwin{
-                system = "aarch64-darwin";
-                configPath = ./lib/darwin/macbook-n1co/configuration.nix;
-                username = "fernando.carbajal";
-            };
-            macbook-pro = self.lib.mkDarwin {
-                system = "x86_64-darwin";
-                configPath = ./lib/darwin/macbook-pro/configuration.nix;
-                username = "fcarbajalm07";
-                # Personal git identity for this machine (matches macbook-pro/home.nix)
-                git = { userName = "ferock"; userEmail = "ferock07@gmail.com"; };
-            };
+          };
         };
-
 
         nixosConfigurations = {
           n1co = self.lib.mkNixos {
-              system = "x86_64-linux";
-              configPath = ./lib/nixos/n1co-work/configuration.nix;
+            system = "x86_64-linux";
+            configPath = ./lib/nixos/n1co-work/configuration.nix;
           };
-          home_laptop = self.lib.mkNixos { 
-              system = "x86_64-linux";
-              configPath = ./lib/nixos/home-laptop/configuration.nix;
+          home_laptop = self.lib.mkNixos {
+            system = "x86_64-linux";
+            configPath = ./lib/nixos/home-laptop/configuration.nix;
           };
           digitalocean = self.lib.mkNixos {
-              system = "x86_64-linux";
-              configPath = ./lib/nixos/digitalocean/configuration.nix;
-              username = "ferock";
+            system = "x86_64-linux";
+            configPath = ./lib/nixos/digitalocean/configuration.nix;
+            username = "ferock";
           };
         };
 
-
-        lib = import ./lib { inherit inputs; };
+        lib = import ./lib {inherit inputs;};
 
         deploy.nodes.digitalocean = {
           hostname = hosts.digitalocean.hostname;
@@ -89,9 +93,17 @@
         };
       };
 
-      systems = [ "aarch64-darwin" "aarch64-linux" "x86_64-darwin" "x86_64-linux" ];
+      systems = ["aarch64-darwin" "aarch64-linux" "x86_64-darwin" "x86_64-linux"];
 
-      perSystem = { config, self', inputs', pkgs, system, lib, ... }: {
+      perSystem = {
+        config,
+        self',
+        inputs',
+        pkgs,
+        system,
+        lib,
+        ...
+      }: {
         packages = lib.optionalAttrs (system == "x86_64-linux") {
           digitalOceanImage = self.lib.mkDigitalOceanImage {
             username = "ferock";
@@ -110,6 +122,5 @@
           program = "${inputs.deploy-rs.packages.${system}.default}/bin/deploy";
         };
       };
-
     };
 }

@@ -1,9 +1,11 @@
 # Ejemplo de uso de módulos personalizados
 # Este archivo muestra cómo usar los módulos creados en tu configuración
-
-{ config, pkgs, lib, ... }:
-
 {
+  config,
+  pkgs,
+  lib,
+  ...
+}: {
   # ============================================================================
   # IMPORTAR MÓDULOS
   # ============================================================================
@@ -39,7 +41,7 @@
     autoLayout = "tiles";
 
     # Workspaces a configurar
-    workspaces = [ 1 2 3 4 5 6 ];
+    workspaces = [1 2 3 4 5 6];
 
     # Keybindings personalizados
     keybindings = {
@@ -108,7 +110,7 @@
     bar = {
       height = 32;
       position = "top";
-      color = "0xff1e1e2e";  # Catppuccin Mocha
+      color = "0xff1e1e2e"; # Catppuccin Mocha
       transparent = true;
       padding = {
         left = 16;
@@ -166,7 +168,7 @@
   # ============================================================================
 
   services.yabai = {
-    enable = false;  # Deshabilitado porque usamos aerospace
+    enable = false; # Deshabilitado porque usamos aerospace
 
     layout = "bsp";
     windowPlacement = "second_child";
@@ -186,7 +188,7 @@
     };
 
     border = {
-      enable = false;  # Requiere SIP deshabilitado
+      enable = false; # Requiere SIP deshabilitado
       width = 4;
       activeColor = "0xff89b4fa";
       normalColor = "0xff313244";
@@ -231,11 +233,11 @@
 
     # Herramientas a instalar
     tools = {
-      vcs = true;        # git, gh, lazygit
-      editors = true;    # neovim
-      terminals = true;  # tmux
-      utils = true;      # ripgrep, fd, jq, bat, etc
-      network = true;    # curl, wget, httpie
+      vcs = true; # git, gh, lazygit
+      editors = true; # neovim
+      terminals = true; # tmux
+      utils = true; # ripgrep, fd, jq, bat, etc
+      network = true; # curl, wget, httpie
       containers = true; # docker-compose
     };
 

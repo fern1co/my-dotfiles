@@ -1,83 +1,91 @@
-{ lib,inputs,username }:{ pkgs, osConfig, ... }:
 {
-    imports = [
-      ./hyprland.nix
-      ./rofi.nix
-      ./waybar.nix
-      ../../../modules/home-manager/tmux-sessionizer.nix
+  lib,
+  inputs,
+  username,
+}: {
+  pkgs,
+  osConfig,
+  ...
+}: {
+  imports = [
+    ./hyprland.nix
+    ./rofi.nix
+    ./waybar.nix
+    ../../../modules/home-manager/tmux-sessionizer.nix
+  ];
+
+  home.stateVersion = "25.11";
+  home.sessionPath = ["$HOME/.npm-global/bin"];
+
+  #gtk.catppuccin.enable = true;
+  #gtk.catppuccin.flavor = "mocha";
+  #gtk.catppuccin.icon.enable = true;
+
+  catppuccin.tmux.enable = true;
+  catppuccin.flavor = "mocha";
+  catppuccin.k9s.enable = true;
+  catppuccin.k9s.transparent = true;
+  catppuccin.lazygit.enable = true;
+  catppuccin.lazygit.accent = "mauve";
+  catppuccin.zsh-syntax-highlighting.enable = true;
+  catppuccin.hyprlock.enable = true;
+  catppuccin.hyprlock.useDefaultConfig = false;
+
+  programs.gpg.enable = true;
+  programs.chromium.enable = true;
+  programs.hyprlock.enable = true;
+  programs.hyprlock.settings = {
+    general = {
+      ignore_empty_input = true;
+      disable_input_if_command_fails = false;
+      disable_loading_bar = true;
+      grace = 0;
+    };
+    auth = {
+      pam = {
+        enable = true;
+      };
+      fingerprint = {
+        enable = true;
+        ready_message = "Place your finger on the sensor";
+        present_message = "scanning";
+      };
+    };
+    background = {
+      path = "screenshot"; #"$HOME/backgrounds/Space-Nebula.png";
+      blur_passes = 1;
+      color = "@base";
+    };
+    label = [
+      {
+        text = "cmd[update:1000] echo $(date +%-I:%M%p);";
+        color = "$text";
+        font_size = 120;
+        font_family = "FiraCode Nerd Font Mono";
+        position = "0, -150";
+        valign = "top";
+        halign = "center";
+      }
+      {
+        text = ''cmd[update:1000] echo "<span>$(date '+%A, %d %B')</span>"'';
+        color = "$text";
+        font_size = 30;
+        font_family = "FiraCode Nerd Font Mono";
+        position = "0, 200";
+        halign = "center";
+        valign = "center";
+      }
+      {
+        text = "Hello, $USER";
+        font_size = 25;
+        font_family = "FiraCode Nerd Font Mono";
+        position = "0, -70";
+        halign = "center";
+        valign = "center";
+      }
     ];
-
-    home.stateVersion = "25.11";
-    home.sessionPath = [ "$HOME/.npm-global/bin" ];
-
-    #gtk.catppuccin.enable = true;
-    #gtk.catppuccin.flavor = "mocha";
-    #gtk.catppuccin.icon.enable = true;
-
-    catppuccin.tmux.enable = true;
-    catppuccin.flavor = "mocha";
-    catppuccin.k9s.enable = true;
-    catppuccin.k9s.transparent = true;
-    catppuccin.lazygit.enable = true;
-    catppuccin.lazygit.accent = "mauve";
-    catppuccin.zsh-syntax-highlighting.enable = true;
-    catppuccin.hyprlock.enable = true;
-    catppuccin.hyprlock.useDefaultConfig = false;
-
-    programs.gpg.enable = true;
-    programs.chromium.enable = true;
-    programs.hyprlock.enable = true;
-    programs.hyprlock.settings = {
-      general = {
-        ignore_empty_input = true;
-        disable_input_if_command_fails = false;
-        disable_loading_bar = true;
-        grace = 0;
-      };
-      auth = {
-        pam = {
-          enable = true;
-        };
-        fingerprint = {
-          enable = true;
-          ready_message = "Place your finger on the sensor";
-          present_message = "scanning";
-        };
-      };
-      background = {
-        path = "screenshot"; #"$HOME/backgrounds/Space-Nebula.png";
-        blur_passes = 1;
-        color = "@base";
-      };
-      label = [
-        {
-          text = "cmd[update:1000] echo $(date +%-I:%M%p);";
-          color = "$text";
-          font_size = 120;
-          font_family = "FiraCode Nerd Font Mono";
-          position = "0, -150";
-          valign = "top";
-          halign = "center";
-        }
-        {
-          text = ''cmd[update:1000] echo "<span>$(date '+%A, %d %B')</span>"'';
-          color = "$text";
-          font_size = 30;
-          font_family = "FiraCode Nerd Font Mono";
-          position = "0, 200";
-          halign = "center";
-          valign = "center";
-        }
-        {
-          text = "Hello, $USER";
-          font_size = 25;
-          font_family = "FiraCode Nerd Font Mono";
-          position = "0, -70";
-          halign = "center";
-          valign = "center";
-        }
-      ];
-      input-field = [{
+    input-field = [
+      {
         size = "290, 60";
         outline_thickness = 4;
         dots_size = "0.2";
@@ -87,7 +95,7 @@
         outer_color = "$mauve";
         inner_color = "$surface0";
         font_color = "$text";
-        fade_on_empty= false;
+        fade_on_empty = false;
         placeholder_text = "<span foreground='##$mauveAlpha'><i>󰌾 Logged in  </i></span>";
         hide_input = false;
         check_color = "$mauveAlpha";
@@ -98,56 +106,54 @@
         position = "0, -140";
         halign = "center";
         valign = "center";
-      }];
-    };
-
-    home.packages = [
-      pkgs.swaylock
-      pkgs.killall
-      pkgs.swaynotificationcenter
-      pkgs.rofi-systemd
-      pkgs.rofi-power-menu
-      pkgs.albert
-
-      pkgs.nerd-fonts.hack
-      pkgs.nerd-fonts.fira-code
-    ]; 
-
-    services.darkman.enable = true;
-
-    fonts.fontconfig.enable = true;
-
-    services.hypridle = {
-      enable = true;
-      settings = {
-        general = {
-          before_sleep_cmd = "hyprlock";
-          after_sleep_cmd = "hyprctl dispatch dpms on";
-          ignore_dbus_inhibit = false;
-          lock_cmd = "pidof hyprlock || hyprlock";
-        };
-
-        listener = [
-          {
-            timeout = 150; # 2.5min
-            on-timeout = "brightnessctl -s set 10%"; # save current level, dim
-            on-resume = "brightnessctl -r";           # restore saved level
-          }
-          {
-            timeout = 900; # 15min
-            on-timeout = "hyprlock";
-          }
-          #{
-          #  timeout = 1800; # 30min
-          #  on-timeout = "hyprctl dispatch dpms off";
-          #  on-resume = "hyprctl dispatch dpms on";
-          #}
-        ];
-      };
+      }
+    ];
   };
 
+  home.packages = [
+    pkgs.swaylock
+    pkgs.killall
+    pkgs.swaynotificationcenter
+    pkgs.rofi-systemd
+    pkgs.rofi-power-menu
+    pkgs.albert
 
+    pkgs.nerd-fonts.hack
+    pkgs.nerd-fonts.fira-code
+  ];
 
+  services.darkman.enable = true;
+
+  fonts.fontconfig.enable = true;
+
+  services.hypridle = {
+    enable = true;
+    settings = {
+      general = {
+        before_sleep_cmd = "hyprlock";
+        after_sleep_cmd = "hyprctl dispatch dpms on";
+        ignore_dbus_inhibit = false;
+        lock_cmd = "pidof hyprlock || hyprlock";
+      };
+
+      listener = [
+        {
+          timeout = 150; # 2.5min
+          on-timeout = "brightnessctl -s set 10%"; # save current level, dim
+          on-resume = "brightnessctl -r"; # restore saved level
+        }
+        {
+          timeout = 900; # 15min
+          on-timeout = "hyprlock";
+        }
+        #{
+        #  timeout = 1800; # 30min
+        #  on-timeout = "hyprctl dispatch dpms off";
+        #  on-resume = "hyprctl dispatch dpms on";
+        #}
+      ];
+    };
+  };
 
   home.shellAliases = {
     lg = "lazygit";
@@ -161,7 +167,7 @@
     # tmux session manager (abstracted module)
     tmuxSessionizer = {
       enable = true;
-      projectDirs = [ "~/DevOps" "~/development" ];
+      projectDirs = ["~/DevOps" "~/development"];
       enableFzf = true;
       enableRofi = true;
       defaultTerminal = "${pkgs.kitty}/bin/kitty";
@@ -173,8 +179,8 @@
       nix-direnv.enable = true;
     };
     bat = {
-        enable = true;
-        config.theme = "TwoDark";
+      enable = true;
+      config.theme = "TwoDark";
     };
     lsd.enable = true;
     # Kitty terminal-specific overrides (terminal module handles base config)
@@ -199,7 +205,7 @@
         input_delay = 3;
         sync_to_monitor = true;
         background_opacity = "0.5";
-      }; 
+      };
       themeFile = "Catppuccin-Mocha";
     };
     zsh = {
@@ -211,7 +217,7 @@
       oh-my-zsh = {
         enable = true;
         theme = "gnzh";
-        plugins = [ "git" "docker" "npm"];
+        plugins = ["git" "docker" "npm"];
       };
     };
     tmux = {
@@ -254,8 +260,8 @@
     };
 
     fzf = {
-        enable = true;
-        enableZshIntegration = true;
+      enable = true;
+      enableZshIntegration = true;
     };
   };
 }

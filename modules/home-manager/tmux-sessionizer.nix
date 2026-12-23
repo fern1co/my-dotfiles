@@ -8,12 +8,13 @@
 #     projectDirs = [ "~/DevOps" "~/projects" ];
 #     enableSpotlight = true;  # macOS: adds app to Spotlight
 #   };
-
-{ config, lib, pkgs, ... }:
-
-with lib;
-
-let
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+with lib; let
   cfg = config.programs.tmuxSessionizer;
   isDarwin = pkgs.stdenv.isDarwin;
 
@@ -21,13 +22,16 @@ let
   homeDir = config.home.homeDirectory;
 
   # Expand ~ to absolute home path for each project directory
-  expandedProjectDirs = map (dir:
-    if lib.hasPrefix "~/" dir
-    then homeDir + lib.removePrefix "~" dir
-    else if dir == "~"
-    then homeDir
-    else dir
-  ) cfg.projectDirs;
+  expandedProjectDirs =
+    map (
+      dir:
+        if lib.hasPrefix "~/" dir
+        then homeDir + lib.removePrefix "~" dir
+        else if dir == "~"
+        then homeDir
+        else dir
+    )
+    cfg.projectDirs;
 
   # Core session listing logic (shared between fzf and rofi variants)
   sessionListScript = ''
@@ -159,53 +163,53 @@ let
     terminalPath = cfg.defaultTerminal;
 
     buildPhase = ''
-      mkdir -p "$out/Applications/Tmux Sessionizer.app/Contents/MacOS"
-      mkdir -p "$out/Applications/Tmux Sessionizer.app/Contents/Resources"
+            mkdir -p "$out/Applications/Tmux Sessionizer.app/Contents/MacOS"
+            mkdir -p "$out/Applications/Tmux Sessionizer.app/Contents/Resources"
 
-      # Create the executable script with proper Nix store paths
-      cat > "$out/Applications/Tmux Sessionizer.app/Contents/MacOS/Tmux Sessionizer" << EOF
-#!/bin/bash
-# Tmux Sessionizer - Spotlight launcher
-# Opens kitty with tmux-sessionizer (reuses existing instance)
+            # Create the executable script with proper Nix store paths
+            cat > "$out/Applications/Tmux Sessionizer.app/Contents/MacOS/Tmux Sessionizer" << EOF
+      #!/bin/bash
+      # Tmux Sessionizer - Spotlight launcher
+      # Opens kitty with tmux-sessionizer (reuses existing instance)
 
-SESSIONIZER="$fzfScript/bin/tmux-sessionizer"
-TERMINAL="$terminalPath"
+      SESSIONIZER="$fzfScript/bin/tmux-sessionizer"
+      TERMINAL="$terminalPath"
 
-# Launch kitty with single-instance (reuses existing kitty window)
-"\$TERMINAL" --single-instance -e "\$SESSIONIZER" &
-EOF
+      # Launch kitty with single-instance (reuses existing kitty window)
+      "\$TERMINAL" --single-instance -e "\$SESSIONIZER" &
+      EOF
 
-      chmod +x "$out/Applications/Tmux Sessionizer.app/Contents/MacOS/Tmux Sessionizer"
+            chmod +x "$out/Applications/Tmux Sessionizer.app/Contents/MacOS/Tmux Sessionizer"
 
-      # Create Info.plist
-      cat > "$out/Applications/Tmux Sessionizer.app/Contents/Info.plist" << 'PLIST'
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-    <key>CFBundleExecutable</key>
-    <string>Tmux Sessionizer</string>
-    <key>CFBundleIdentifier</key>
-    <string>com.nixos.tmux-sessionizer</string>
-    <key>CFBundleName</key>
-    <string>Tmux Sessionizer</string>
-    <key>CFBundleDisplayName</key>
-    <string>Tmux Sessionizer</string>
-    <key>CFBundlePackageType</key>
-    <string>APPL</string>
-    <key>CFBundleVersion</key>
-    <string>1.0.0</string>
-    <key>CFBundleShortVersionString</key>
-    <string>1.0</string>
-    <key>LSMinimumSystemVersion</key>
-    <string>10.13</string>
-    <key>NSHighResolutionCapable</key>
-    <true/>
-    <key>LSUIElement</key>
-    <false/>
-</dict>
-</plist>
-PLIST
+            # Create Info.plist
+            cat > "$out/Applications/Tmux Sessionizer.app/Contents/Info.plist" << 'PLIST'
+      <?xml version="1.0" encoding="UTF-8"?>
+      <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+      <plist version="1.0">
+      <dict>
+          <key>CFBundleExecutable</key>
+          <string>Tmux Sessionizer</string>
+          <key>CFBundleIdentifier</key>
+          <string>com.nixos.tmux-sessionizer</string>
+          <key>CFBundleName</key>
+          <string>Tmux Sessionizer</string>
+          <key>CFBundleDisplayName</key>
+          <string>Tmux Sessionizer</string>
+          <key>CFBundlePackageType</key>
+          <string>APPL</string>
+          <key>CFBundleVersion</key>
+          <string>1.0.0</string>
+          <key>CFBundleShortVersionString</key>
+          <string>1.0</string>
+          <key>LSMinimumSystemVersion</key>
+          <string>10.13</string>
+          <key>NSHighResolutionCapable</key>
+          <true/>
+          <key>LSUIElement</key>
+          <false/>
+      </dict>
+      </plist>
+      PLIST
     '';
 
     installPhase = ''
@@ -218,16 +222,14 @@ PLIST
       platforms = platforms.darwin;
     };
   };
-
-in
-{
+in {
   options.programs.tmuxSessionizer = {
     enable = mkEnableOption "tmux session manager with fzf/rofi integration";
 
     projectDirs = mkOption {
       type = types.listOf types.str;
-      default = [ "~/projects" ];
-      example = [ "~/DevOps" "~/development" "~/work" ];
+      default = ["~/projects"];
+      example = ["~/DevOps" "~/development" "~/work"];
       description = ''
         List of directories to scan for projects.
         These directories will be searched for subdirectories to create tmux sessions from.
@@ -291,8 +293,8 @@ in
 
   config = mkIf cfg.enable {
     home.packages = mkMerge [
-      (mkIf cfg.enableFzf [ fzfScript ])
-      (mkIf cfg.enableRofi [ rofiScript ])
+      (mkIf cfg.enableFzf [fzfScript])
+      (mkIf cfg.enableRofi [rofiScript])
     ];
 
     # Ensure fzf is available when fzf variant is enabled
@@ -306,7 +308,7 @@ in
     # macOS Spotlight integration - copy .app to ~/Applications (not symlink)
     # Spotlight doesn't index symlinks to Nix store properly
     home.activation = mkIf (cfg.enableSpotlight && isDarwin && cfg.enableFzf) {
-      copyTmuxSessionizerApp = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      copyTmuxSessionizerApp = lib.hm.dag.entryAfter ["writeBoundary"] ''
         APP_SRC="${spotlightApp}/Applications/Tmux Sessionizer.app"
         APP_DST="$HOME/Applications/Tmux Sessionizer.app"
 

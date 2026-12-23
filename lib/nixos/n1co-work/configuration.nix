@@ -1,14 +1,15 @@
-{ inputs, username }:{ pkgs, ... }:
-let
+{
+  inputs,
+  username,
+}: {pkgs, ...}: let
   config = {};
   lib = pkgs.lib;
-  in
-{
-  imports =
-    [ # Include the results of the hardware scan.
-      ./x86_64-linux.nix
-      ../../shared/secrets.nix
-    ];
+in {
+  imports = [
+    # Include the results of the hardware scan.
+    ./x86_64-linux.nix
+    ../../shared/secrets.nix
+  ];
   console = {
     keyMap = "la-latin1";
     earlySetup = true;
@@ -16,17 +17,17 @@ let
   };
   hardware.bluetooth.enable = true;
   # Use the systemd-boot EFI boot loader.
-#  boot.loader.systemd-boot.enable = true;
+  #  boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
   boot.loader.grub.enable = true;
-  boot.loader.grub.devices = [ "nodev" ];
+  boot.loader.grub.devices = ["nodev"];
   boot.loader.grub.efiSupport = true;
   boot.loader.grub.useOSProber = true;
 
   # networking.hostName = "nixos"; # Define your hostname.
   # Pick only one of the below networking options.
   networking.networkmanager.enable = true;
-  networking.nameservers = [ "8.8.8.8" "4.4.4.4" ];
+  networking.nameservers = ["8.8.8.8" "4.4.4.4"];
   # networking.wireless.enable = false;  # Enables wireless support via wpa_supplicant.
 
   # networking.networkmanager.enable = true;  # Easiest to use and most distros use this by default.
@@ -67,30 +68,29 @@ let
 
   # Select internationalisation properties.
   i18n.defaultLocale = "es_US.UTF-8";
- 
+
   xdg.portal = {
     enable = true;
     xdgOpenUsePortal = true;
-    extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
+    extraPortals = [pkgs.xdg-desktop-portal-gtk];
   };
 
-  nix.settings.experimental-features = [ "nix-command" "flakes" ];  
+  nix.settings.experimental-features = ["nix-command" "flakes"];
 
   nixpkgs.config.allowUnfree = true;
 
-  
   # Define a user account. Don't forget to set a password with ‘passwd’.
   users.users.f3rn1co = {
-     isNormalUser = true;
-     extraGroups = [ "wheel" "docker" ]; # Enable ‘sudo’ for the user.
-     packages = with pkgs; [
-       tree
-     ];
-   };
+    isNormalUser = true;
+    extraGroups = ["wheel" "docker"]; # Enable ‘sudo’ for the user.
+    packages = with pkgs; [
+      tree
+    ];
+  };
   users.users.${username} = {
     isNormalUser = true;
     home = "/home/${username}";
-    extraGroups = [ "wheel" "docker"];
+    extraGroups = ["wheel" "docker"];
     shell = pkgs.zsh;
   };
 
@@ -158,7 +158,7 @@ let
     pritunl-client
   ];
 
-  environment.sessionVariables.NIXOS_OZONE_WL="1";
+  environment.sessionVariables.NIXOS_OZONE_WL = "1";
   environment.localBinInPath = true;
 
   virtualisation.docker.enable = true;
@@ -177,18 +177,25 @@ let
     enableSSHSupport = true;
   };
   # Backlight: `light` was removed from nixpkgs; brightnessctl + actkbd keep the brightness keys working
-  services.udev.packages = [ pkgs.brightnessctl ];
+  services.udev.packages = [pkgs.brightnessctl];
   services.actkbd = {
     enable = true;
     bindings = [
-      { keys = [ 224 ]; events = [ "key" ]; command = "${pkgs.brightnessctl}/bin/brightnessctl set 10%-"; }
-      { keys = [ 225 ]; events = [ "key" ]; command = "${pkgs.brightnessctl}/bin/brightnessctl set 10%+"; }
+      {
+        keys = [224];
+        events = ["key"];
+        command = "${pkgs.brightnessctl}/bin/brightnessctl set 10%-";
+      }
+      {
+        keys = [225];
+        events = ["key"];
+        command = "${pkgs.brightnessctl}/bin/brightnessctl set 10%+";
+      }
     ];
   };
 
-
   programs.hyprland.enable = true;
-  programs.hyprland.xwayland.enable = true; 
+  programs.hyprland.xwayland.enable = true;
   programs.zsh.enable = true;
 
   # List services that you want to enable:
@@ -218,10 +225,22 @@ let
   services.avahi.enable = true;
 
   services.openvpn.servers = {
-    n1co-dev-hubVPN = { config = '' config /home/fernando-carbajal/vpn_configs/vpnconfig.ovpn ''; autoStart = false; };
-    n1co-dev-main-hubVPN = { config = '' config /home/fernando-carbajal/vpn_configs/vpnconfig-dev-main.ovpn ''; autoStart = false; };
-    n1co-prod-main-hubVPN = { config = '' config /home/fernando-carbajal/vpn_configs/vpnconfig-prod-main.ovpn ''; autoStart = false; };
-    n1co-prod-core-cross-hubVPN = { config = '' config /home/fernando-carbajal/vpn_configs/vpnconfig-prod-core-cross.ovpn ''; autoStart = false; };
+    n1co-dev-hubVPN = {
+      config = ''config /home/fernando-carbajal/vpn_configs/vpnconfig.ovpn '';
+      autoStart = false;
+    };
+    n1co-dev-main-hubVPN = {
+      config = ''config /home/fernando-carbajal/vpn_configs/vpnconfig-dev-main.ovpn '';
+      autoStart = false;
+    };
+    n1co-prod-main-hubVPN = {
+      config = ''config /home/fernando-carbajal/vpn_configs/vpnconfig-prod-main.ovpn '';
+      autoStart = false;
+    };
+    n1co-prod-core-cross-hubVPN = {
+      config = ''config /home/fernando-carbajal/vpn_configs/vpnconfig-prod-core-cross.ovpn '';
+      autoStart = false;
+    };
   };
 
   # Open ports in the firewall.
@@ -254,4 +273,3 @@ let
   # For more information, see `man configuration.nix` or https://nixos.org/manual/nixos/stable/options#opt-system.stateVersion .
   system.stateVersion = "24.11"; # Did you read the comment?
 }
-

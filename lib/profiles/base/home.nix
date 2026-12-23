@@ -1,20 +1,36 @@
 # Workstation Profile
 # Full-featured desktop/laptop environment with development tools
-
-{ pkgs, ... }:
-
-{
+{pkgs, ...}: {
   home.packages = with pkgs; [
     # Development Tools
-    neovim vim git gh lazygit
-    gcc cargo go python314
+    neovim
+    vim
+    git
+    gh
+    lazygit
+    gcc
+    cargo
+    go
+    python314
 
     # CLI Tools
-    curl wget jq ripgrep fd bat lsd
-    fzf tmux htop bottom
+    curl
+    wget
+    jq
+    ripgrep
+    fd
+    bat
+    lsd
+    fzf
+    tmux
+    htop
+    bottom
 
     # Kubernetes & Cloud
-    kubectl k9s kubernetes-helm lazydocker
+    kubectl
+    k9s
+    kubernetes-helm
+    lazydocker
     google-cloud-sdk
 
     # Terminal & Shell
@@ -29,7 +45,7 @@
     neovim.enable = true;
     git = {
       enable = true;
-      package = pkgs.git.override { withLibsecret = true; };
+      package = pkgs.git.override {withLibsecret = true;};
       settings = {
         credential.helper = "libsecret";
       };

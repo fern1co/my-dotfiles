@@ -1,8 +1,11 @@
 # Development profile - Tools for software development
 # Common development tools and environment setup
-{ config, pkgs, lib, ... }:
-
 {
+  config,
+  pkgs,
+  lib,
+  ...
+}: {
   environment.systemPackages = with pkgs; [
     # Version control
     git

@@ -9,10 +9,7 @@
 #
 # 3. Rebuild your system:
 #    sudo nixos-rebuild switch --flake .#your-hostname
-
-{ config, ... }:
-
-{
+{config, ...}: {
   # Enable the homelab profile if not already enabled
   # imports = [ ../../profiles/homelab ];
 
@@ -54,7 +51,6 @@
   # Optional: Open firewall for external access
   # networking.firewall.allowedTCPPorts = [ 80 443 ];
 }
-
 # Example with sops-nix for secret management:
 # {
 #   sops.secrets.sure-secret-key = {
@@ -68,3 +64,4 @@
 #     # ... other config
 #   };
 # }
+

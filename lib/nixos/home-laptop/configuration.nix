@@ -1,6 +1,11 @@
-{ inputs, username }: { pkgs, config, ... }:
-
-let
+{
+  inputs,
+  username,
+}: {
+  pkgs,
+  config,
+  ...
+}: let
   lib = pkgs.lib;
 
   # Import host metadata
@@ -9,20 +14,20 @@ let
 
   # Load profiles from host configuration
   profileLoader = import ../../profiles/default.nix;
-  profileImports = profileLoader { profiles = hostConfig.profiles; };
+  profileImports = profileLoader {profiles = hostConfig.profiles;};
+in {
+  imports =
+    [
+      # Hardware configuration
+      ./hardware.nix
 
-in
-{
-  imports = [
-    # Hardware configuration
-    ./hardware.nix
+      # sops-nix module
+      inputs.sops-nix.nixosModules.sops
 
-    # sops-nix module
-    inputs.sops-nix.nixosModules.sops
-
-    # Secrets
-    (import ./secrets.nix { inherit username; })
-  ] ++ profileImports;  # Import all profiles defined in hosts.nix
+      # Secrets
+      (import ./secrets.nix {inherit username;})
+    ]
+    ++ profileImports; # Import all profiles defined in hosts.nix
 
   # Import custom package overlays
   nixpkgs.overlays = [
@@ -31,7 +36,7 @@ in
   ];
 
   nixpkgs.config.permittedInsecurePackages = [
-      "mbedtls-2.28.10"
+    "mbedtls-2.28.10"
   ];
   # ============================================================================
   # BOOT CONFIGURATION
@@ -40,7 +45,7 @@ in
   boot.loader.efi.canTouchEfiVariables = true;
   boot.loader.grub = {
     enable = true;
-    devices = [ "nodev" ];
+    devices = ["nodev"];
     efiSupport = true;
     useOSProber = true;
   };
@@ -73,29 +78,29 @@ in
 
   users.users.admin = {
     isNormalUser = true;
-    extraGroups = [ "wheel" ];
-    packages = with pkgs; [ tree git neovim ];
+    extraGroups = ["wheel"];
+    packages = with pkgs; [tree git neovim];
   };
 
   users.users.${username} = {
     isNormalUser = true;
     home = "/home/${username}";
     homeMode = "711";
-    extraGroups = [ "wheel" "docker" "video" "audio" "pipewire" ];
+    extraGroups = ["wheel" "docker" "video" "audio" "pipewire"];
     shell = pkgs.zsh;
   };
 
-  users.extraGroups.video.members = [ "frigate" "${username}" ];
+  users.extraGroups.video.members = ["frigate" "${username}"];
 
   # Media group for arr stack services
   users.groups.media = {};
-  users.groups.media.members = [ username "sonarr" "radarr" "bazarr" "jellyfin" "transmission" ];
+  users.groups.media.members = [username "sonarr" "radarr" "bazarr" "jellyfin" "transmission"];
 
   # Caddy user for homelab services
   users.users.caddy = {
     isSystemUser = true;
     group = "caddy";
-    extraGroups = [ "firefly-iii" ];
+    extraGroups = ["firefly-iii"];
   };
   users.groups.caddy = {};
 
@@ -147,7 +152,6 @@ in
     trivy
     #seclists
     openvpn
-
 
     # DEPLOY TOOLS
     tenv
@@ -210,7 +214,7 @@ in
       http.address = "0.0.0.0:8081";
       dns = {
         bind_hosts = ["192.168.10.149" "127.0.0.1"];
-        upstream_dns = [ "8.8.8.8:53" "1.1.1.1:53" ];
+        upstream_dns = ["8.8.8.8:53" "1.1.1.1:53"];
       };
       filtering = {
         protection_enabled = true;
@@ -218,16 +222,23 @@ in
         parental_enabled = false;
         safe_search.enabled = false;
         rewrites = [
-          { domain = "*.f3rock.local"; answer = "192.168.10.149"; }
+          {
+            domain = "*.f3rock.local";
+            answer = "192.168.10.149";
+          }
         ];
       };
-      filters = map(url: { enabled = true; url = url; }) [
-        "https://adguardteam.github.io/HostlistsRegistry/assets/filter_9.txt"
-        "https://adguardteam.github.io/HostlistsRegistry/assets/filter_11.txt"
-        "https://adguardteam.github.io/HostlistsRegistry/assets/filter_33.txt"
-        "https://adguardteam.github.io/HostlistsRegistry/assets/filter_48.txt"
-        "https://adguardteam.github.io/HostlistsRegistry/assets/filter_57.txt"
-      ];
+      filters =
+        map (url: {
+          enabled = true;
+          url = url;
+        }) [
+          "https://adguardteam.github.io/HostlistsRegistry/assets/filter_9.txt"
+          "https://adguardteam.github.io/HostlistsRegistry/assets/filter_11.txt"
+          "https://adguardteam.github.io/HostlistsRegistry/assets/filter_33.txt"
+          "https://adguardteam.github.io/HostlistsRegistry/assets/filter_48.txt"
+          "https://adguardteam.github.io/HostlistsRegistry/assets/filter_57.txt"
+        ];
     };
   };
 
@@ -238,18 +249,49 @@ in
   services.home-assistant = lib.mkIf (hostConfig.features.homeAssistant or false) {
     enable = true;
     configWritable = true;
-    extraPackages = python3Packages: with python3Packages; [
-      psycopg2
-      adb-shell
-    ];
+    extraPackages = python3Packages:
+      with python3Packages; [
+        psycopg2
+        adb-shell
+      ];
     extraComponents = [
-      "isal" "esphome" "met" "radio_browser" "adguard" "device_tracker"
-      "lg_thinq" "stream" "default_config" "androidtv_remote" "cast"
-      "google_translate" "ibeacon" "bluetooth" "bluetooth_adapters"
-      "webostv" "ipp" "nmap_tracker" "local_todo"
-      "manual_mqtt" "apple_tv" "mqtt" "google" "google_cloud" "workday"
-      "wyoming" "piper" "mealie" "tailscale" "xiaomi_ble" "androidtv" "youtube" "homekit_controller" "kegtron" "github"
-      "music_assistant" "mcp_server"
+      "isal"
+      "esphome"
+      "met"
+      "radio_browser"
+      "adguard"
+      "device_tracker"
+      "lg_thinq"
+      "stream"
+      "default_config"
+      "androidtv_remote"
+      "cast"
+      "google_translate"
+      "ibeacon"
+      "bluetooth"
+      "bluetooth_adapters"
+      "webostv"
+      "ipp"
+      "nmap_tracker"
+      "local_todo"
+      "manual_mqtt"
+      "apple_tv"
+      "mqtt"
+      "google"
+      "google_cloud"
+      "workday"
+      "wyoming"
+      "piper"
+      "mealie"
+      "tailscale"
+      "xiaomi_ble"
+      "androidtv"
+      "youtube"
+      "homekit_controller"
+      "kegtron"
+      "github"
+      "music_assistant"
+      "mcp_server"
     ];
   };
 
@@ -265,9 +307,9 @@ in
     "d /home/${username}/media/downloads/complete 0775 ${username} media -"
     "d /home/${username}/media/downloads/incomplete 0775 ${username} media -"
   ];
-  
+
   systemd.services.home-assistant.serviceConfig = {
-    ReadWritePaths = [ "/var/lib/hass" ];
+    ReadWritePaths = ["/var/lib/hass"];
   };
 
   # ============================================================================
@@ -353,55 +395,57 @@ in
     enable = true;
     user = "caddy";
     group = "caddy";
-    virtualHosts = lib.optionalAttrs config.services.firefly-iii.enable {
-      "finance.f3rock.local" = {
-        extraConfig = ''
-          root * ${config.services.firefly-iii.package}/public
-          php_fastcgi unix/${config.services.phpfpm.pools.firefly-iii.socket} {
-          }
-          file_server
-          tls internal
-        '';
+    virtualHosts =
+      lib.optionalAttrs config.services.firefly-iii.enable {
+        "finance.f3rock.local" = {
+          extraConfig = ''
+            root * ${config.services.firefly-iii.package}/public
+            php_fastcgi unix/${config.services.phpfpm.pools.firefly-iii.socket} {
+            }
+            file_server
+            tls internal
+          '';
+        };
+      }
+      // {
+        "ha.${config.networking.hostName}.tail337b8f.ts.net" = {
+          extraConfig = "reverse_proxy 127.0.0.1:8123";
+        };
+        "ha.f3rock.local" = {
+          extraConfig = ''
+            tls internal
+            reverse_proxy localhost:8123
+          '';
+        };
+        "test.f3rock.local" = {
+          extraConfig = ''
+            tls internal
+            respond "Hello, world!"
+          '';
+        };
+        # Arr stack virtual hosts (HTTP only - internal network)
+        "http://sonarr.f3rock.local" = {
+          extraConfig = "reverse_proxy localhost:8989";
+        };
+        "http://radarr.f3rock.local" = {
+          extraConfig = "reverse_proxy localhost:7878";
+        };
+        "http://prowlarr.f3rock.local" = {
+          extraConfig = "reverse_proxy localhost:9696";
+        };
+        "http://bazarr.f3rock.local" = {
+          extraConfig = "reverse_proxy localhost:6767";
+        };
+        "http://jellyfin.f3rock.local" = {
+          extraConfig = "reverse_proxy localhost:8096";
+        };
+        "http://transmission.f3rock.local" = {
+          extraConfig = "reverse_proxy localhost:9091";
+        };
+        "http://jellyseerr.f3rock.local" = {
+          extraConfig = "reverse_proxy localhost:5055";
+        };
       };
-    } // {
-      "ha.${config.networking.hostName}.tail337b8f.ts.net" = {
-        extraConfig = "reverse_proxy 127.0.0.1:8123";
-      };
-      "ha.f3rock.local" = {
-        extraConfig = ''
-          tls internal
-          reverse_proxy localhost:8123
-        '';
-      };
-      "test.f3rock.local" = {
-        extraConfig = ''
-          tls internal
-          respond "Hello, world!"
-        '';
-      };
-      # Arr stack virtual hosts (HTTP only - internal network)
-      "http://sonarr.f3rock.local" = {
-        extraConfig = "reverse_proxy localhost:8989";
-      };
-      "http://radarr.f3rock.local" = {
-        extraConfig = "reverse_proxy localhost:7878";
-      };
-      "http://prowlarr.f3rock.local" = {
-        extraConfig = "reverse_proxy localhost:9696";
-      };
-      "http://bazarr.f3rock.local" = {
-        extraConfig = "reverse_proxy localhost:6767";
-      };
-      "http://jellyfin.f3rock.local" = {
-        extraConfig = "reverse_proxy localhost:8096";
-      };
-      "http://transmission.f3rock.local" = {
-        extraConfig = "reverse_proxy localhost:9091";
-      };
-      "http://jellyseerr.f3rock.local" = {
-        extraConfig = "reverse_proxy localhost:5055";
-      };
-    };
   };
 
   # ============================================================================
@@ -461,11 +505,13 @@ in
       cameras = {
         frontcam = {
           ffmpeg = {
-            inputs = [{
-              path = "rtsp://127.0.0.1:8554/cam2";
-              input_args = "preset-rtsp-restream";
-              roles = [ "record" "detect" ];
-            }];
+            inputs = [
+              {
+                path = "rtsp://127.0.0.1:8554/cam2";
+                input_args = "preset-rtsp-restream";
+                roles = ["record" "detect"];
+              }
+            ];
           };
           detect = {
             enabled = true;
@@ -479,7 +525,7 @@ in
     };
   };
 
- #--token 
+  #--token
   #services.cloudflared.tunnels = {
   #    "" = {
   #        credentials= "";
@@ -491,15 +537,15 @@ in
   # ============================================================================
 
   systemd.services = {
-    frigate.serviceConfig.SupplementaryGroups = [ "video" ];
+    frigate.serviceConfig.SupplementaryGroups = ["video"];
     caddy.after = ["tailscale.service"];
-    caddy.path = with pkgs; [ sudo coreutils nss.tools ];
+    caddy.path = with pkgs; [sudo coreutils nss.tools];
     caddy.environment.JAVA_HOME = "${pkgs.openjdk}/lib/openjdk";
-    sonarr.serviceConfig.SupplementaryGroups = [ "media" ];
-    radarr.serviceConfig.SupplementaryGroups = [ "media" ];
-    bazarr.serviceConfig.SupplementaryGroups = [ "media" ];
-    jellyfin.serviceConfig.SupplementaryGroups = [ "media" ];
-    transmission.serviceConfig.SupplementaryGroups = [ "media" ];
+    sonarr.serviceConfig.SupplementaryGroups = ["media"];
+    radarr.serviceConfig.SupplementaryGroups = ["media"];
+    bazarr.serviceConfig.SupplementaryGroups = ["media"];
+    jellyfin.serviceConfig.SupplementaryGroups = ["media"];
+    transmission.serviceConfig.SupplementaryGroups = ["media"];
 
     arr-cleanup = {
       description = "Delete watched media older than 30 days";
@@ -594,7 +640,7 @@ in
   };
 
   systemd.timers.arr-cleanup = {
-    wantedBy = [ "timers.target" ];
+    wantedBy = ["timers.target"];
     timerConfig = {
       OnCalendar = "daily";
       Persistent = true;
@@ -617,11 +663,43 @@ in
   # ============================================================================
 
   networking.firewall = {
-    allowedTCPPorts = [ 22 53 853 443 8081 8123 80 8080 8083 8084 8085 8095 8097 25565 25575 18789
+    allowedTCPPorts = [
+      22
+      53
+      853
+      443
+      8081
+      8123
+      80
+      8080
+      8083
+      8084
+      8085
+      8095
+      8097
+      25565
+      25575
+      18789
       # Arr stack
-      7878 8989 9696 6767 8096 9091 51413 5055
+      7878
+      8989
+      9696
+      6767
+      8096
+      9091
+      51413
+      5055
     ];
-    allowedUDPPorts = [ 53 67 68 853 546 547 25565 25575 18789
+    allowedUDPPorts = [
+      53
+      67
+      68
+      853
+      546
+      547
+      25565
+      25575
+      18789
       51413 # Transmission torrents
     ];
     trustedInterfaces = ["tailscale0"];
@@ -633,4 +711,4 @@ in
   # ============================================================================
 
   system.stateVersion = "25.11";
-  }
+}

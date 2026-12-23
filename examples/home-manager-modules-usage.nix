@@ -1,8 +1,6 @@
 # Ejemplos de uso de módulos home-manager
 # Este archivo muestra diferentes formas de usar los módulos
-
-{ pkgs, ... }:
-{
+{pkgs, ...}: {
   # =====================================
   # EJEMPLO 1: Importar módulos individuales
   # =====================================
@@ -18,14 +16,14 @@
     enable = true;
 
     # Instalar solo JavaScript y Python
-    languages = [ "javascript" "python" ];
+    languages = ["javascript" "python"];
 
     # Habilitar solo herramientas esenciales
     tools = {
-      vcs = true;      # git, gh, lazygit
-      editors = true;  # neovim
+      vcs = true; # git, gh, lazygit
+      editors = true; # neovim
       terminals = false; # No instalar tmux
-      utils = true;    # ripgrep, fd, jq, bat, fzf
+      utils = true; # ripgrep, fd, jq, bat, fzf
       network = false; # No instalar curl, wget
       containers = false; # No instalar docker-compose
     };
@@ -38,7 +36,7 @@
     enable = true;
 
     # Todos los lenguajes
-    languages = [ "javascript" "python" "rust" "go" "java" "nix" ];
+    languages = ["javascript" "python" "rust" "go" "java" "nix"];
 
     # Todas las herramientas
     tools = {
@@ -166,7 +164,7 @@
     enable = true;
 
     # Solo JavaScript/TypeScript
-    languages = [ "javascript" "nix" ];
+    languages = ["javascript" "nix"];
 
     tools = {
       vcs = true;
@@ -226,7 +224,7 @@
     enable = true;
 
     # Python, Go, y Rust para microservicios
-    languages = [ "python" "go" "rust" ];
+    languages = ["python" "go" "rust"];
 
     tools = {
       vcs = true;
@@ -292,14 +290,14 @@
     enable = true;
 
     # Sin lenguajes (instalados manualmente según necesidad)
-    languages = [ ];
+    languages = [];
 
     # Solo lo básico
     tools = {
-      vcs = true;      # git esencial
-      editors = true;  # neovim
+      vcs = true; # git esencial
+      editors = true; # neovim
       terminals = false;
-      utils = true;    # ripgrep, fd, jq básicos
+      utils = true; # ripgrep, fd, jq básicos
       network = false;
       containers = false;
     };
@@ -320,7 +318,7 @@
   # =====================================
   programs.devEnvironment = {
     enable = true;
-    languages = [ "javascript" "python" ];
+    languages = ["javascript" "python"];
     tools.vcs = true;
   };
 
@@ -378,7 +376,7 @@
   programs.devEnvironment = {
     enable = true;
     # Config común a todas las máquinas
-    languages = [ "javascript" "python" ];
+    languages = ["javascript" "python"];
   };
 
   # En lib/darwin/macbook-pro/configuration.nix home-manager
@@ -395,15 +393,15 @@
   # =====================================
   programs.devEnvironment = {
     enable = true;
-    languages = [ "javascript" ];
+    languages = ["javascript"];
 
     # Deshabilitar herramientas que no necesito
     tools = {
       vcs = true;
       editors = true;
-      terminals = false;  # Configurado manualmente
+      terminals = false; # Configurado manualmente
       utils = true;
-      network = false;    # Ya tengo curl del sistema
+      network = false; # Ya tengo curl del sistema
       containers = false; # No desarrollo con containers
     };
 

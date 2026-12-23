@@ -1,23 +1,30 @@
-{ inputs, username }: { config, pkgs, lib, modulesPath, ... }:
-
-let
+{
+  inputs,
+  username,
+}: {
+  config,
+  pkgs,
+  lib,
+  modulesPath,
+  ...
+}: let
   # Import host metadata
   hosts = import ../../../hosts.nix;
   hostConfig = hosts.digitalocean;
 
   # Load profiles from host configuration
   profileLoader = import ../../profiles/default.nix;
-  profileImports = profileLoader { profiles = hostConfig.profiles; };
+  profileImports = profileLoader {profiles = hostConfig.profiles;};
+in {
+  imports =
+    [
+      # Secrets configuration (disabled temporarily until sops is set up)
+      # (import ./secrets.nix { inherit inputs; inherit username; })
 
-in
-{
-  imports = [
-    # Secrets configuration (disabled temporarily until sops is set up)
-    # (import ./secrets.nix { inherit inputs; inherit username; })
-
-    # Hardware configuration
-    ./hardware.nix
-  ] ++ profileImports; # Import all profiles defined in hosts.nix
+      # Hardware configuration
+      ./hardware.nix
+    ]
+    ++ profileImports; # Import all profiles defined in hosts.nix
 
   # Network configuration from hosts.nix
   networking.hostName = hostConfig.hostName;
@@ -29,7 +36,7 @@ in
   users.users.${username} = {
     isNormalUser = true;
     home = "/home/${username}";
-    extraGroups = [ "wheel" "networkmanager" ];
+    extraGroups = ["wheel" "networkmanager"];
     shell = pkgs.zsh;
 
     # SSH keys from hosts.nix configuration

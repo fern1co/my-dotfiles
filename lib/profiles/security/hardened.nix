@@ -1,8 +1,11 @@
 # Hardened security profile
 # Enhanced security settings for production environments
-{ config, pkgs, lib, ... }:
-
 {
+  config,
+  pkgs,
+  lib,
+  ...
+}: {
   # Strong SSH configuration
   services.openssh.settings = {
     PasswordAuthentication = false;
@@ -17,8 +20,8 @@
   networking.firewall = {
     enable = true;
     # Only allow explicitly configured ports
-    allowedTCPPorts = [ ];
-    allowedUDPPorts = [ ];
+    allowedTCPPorts = [];
+    allowedUDPPorts = [];
     # Log refused connections
     logRefusedConnections = true;
     logRefusedPackets = false; # Can be noisy

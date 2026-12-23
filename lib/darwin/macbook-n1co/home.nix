@@ -1,6 +1,13 @@
 # Home-manager configuration for macbook-n1co
-{ lib, inputs, username }:{ config, pkgs, ... }:
 {
+  lib,
+  inputs,
+  username,
+}: {
+  config,
+  pkgs,
+  ...
+}: {
   imports = [
     ../../../modules/home-manager/tmux-sessionizer.nix
   ];
@@ -8,11 +15,11 @@
   # Host-specific packages
   home.packages = with pkgs; [
     sqlcmd
-    kubectx  # includes kubectx and kubens
+    kubectx # includes kubectx and kubens
   ];
 
   # Add ~/.local/bin to PATH (claude, and other user-installed tools)
-  home.sessionPath = [ "$HOME/.local/bin" ];
+  home.sessionPath = ["$HOME/.local/bin"];
 
   # SketchyBar: symlink ~/.config/sketchybar straight to the repo (out of store),
   # so edits apply with `sketchybar --reload` without a rebuild.
@@ -93,7 +100,7 @@
   # tmux session manager
   programs.tmuxSessionizer = {
     enable = true;
-    projectDirs = [ "~/Documents/DevOps" "~/Documents/Development" ];
+    projectDirs = ["~/Documents/DevOps" "~/Documents/Development"];
     enableFzf = true;
     enableRofi = false;
     enableSpotlight = true;

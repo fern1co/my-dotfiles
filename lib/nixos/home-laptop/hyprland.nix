@@ -1,6 +1,9 @@
-{ config, pkgs, lib, ... }:
-
 {
+  config,
+  pkgs,
+  lib,
+  ...
+}: {
   wayland.windowManager.hyprland = {
     enable = true;
     xwayland.enable = true;
@@ -274,7 +277,6 @@
         "$mainMod, mouse:273, resizewindow"
       ];
     };
-
   };
 
   # Scripts for Hyprland

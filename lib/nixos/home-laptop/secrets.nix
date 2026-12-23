@@ -1,5 +1,4 @@
-{ username }: { config, ... }:
-{
+{username}: {config, ...}: {
   # Configure sops for home-laptop
   sops = {
     # Default sops file location

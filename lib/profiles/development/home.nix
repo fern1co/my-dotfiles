@@ -1,33 +1,46 @@
 # Development Profile
 # Development-focused environment with language toolchains
-
-{ pkgs, ... }:
-
-{
+{pkgs, ...}: {
   home.packages = with pkgs; [
     # Core Development
-    neovim git gh lazygit
+    neovim
+    git
+    gh
+    lazygit
 
     # Programming Languages
-    gcc cargo rustc
-    go gopls
-    python314 python314Packages.pip
+    gcc
+    cargo
+    rustc
+    go
+    gopls
+    python314
+    python314Packages.pip
     python310
-    nodejs nodePackages.npm
-    (with dotnetCorePackages; combinePackages [ sdk_8_0 ])
+    nodejs
+    nodePackages.npm
+    (with dotnetCorePackages; combinePackages [sdk_8_0])
 
     # iAC
     tenv
 
     # Development Tools
-    jq ripgrep fd fzf
-    tmux direnv
+    jq
+    ripgrep
+    fd
+    fzf
+    tmux
+    direnv
 
     # Containerization
-    kubectl k9s lazydocker
+    kubectl
+    k9s
+    lazydocker
 
     # CLI Enhancements
-    bat lsd bottom
+    bat
+    lsd
+    bottom
   ];
 
   programs = {
@@ -49,7 +62,7 @@
       syntaxHighlighting.enable = true;
       oh-my-zsh = {
         enable = true;
-        plugins = [ "git" "docker" "npm" "pip" ];
+        plugins = ["git" "docker" "npm" "pip"];
       };
     };
   };

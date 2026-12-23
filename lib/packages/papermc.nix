@@ -1,5 +1,10 @@
-{ lib, stdenv, fetchurl, makeWrapper, jre }:
-
+{
+  lib,
+  stdenv,
+  fetchurl,
+  makeWrapper,
+  jre,
+}:
 stdenv.mkDerivation rec {
   pname = "papermc";
   version = "1.21.10";
@@ -13,7 +18,7 @@ stdenv.mkDerivation rec {
   dontUnpack = true;
   dontBuild = true;
 
-  nativeBuildInputs = [ makeWrapper ];
+  nativeBuildInputs = [makeWrapper];
 
   installPhase = ''
     runHook preInstall
@@ -29,6 +34,6 @@ stdenv.mkDerivation rec {
     homepage = "https://papermc.io";
     license = licenses.gpl3;
     platforms = platforms.unix;
-    maintainers = [ ];
+    maintainers = [];
   };
 }

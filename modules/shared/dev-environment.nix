@@ -1,62 +1,62 @@
-{ config, lib, pkgs, ... }:
-
-with lib;
-
-let
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+with lib; let
   cfg = config.programs.devEnvironment;
 
   # Language-specific package sets
   languageSets = {
     javascript = {
-      packages = with pkgs; [ nodejs_20 yarn pnpm ];
+      packages = with pkgs; [nodejs_20 yarn pnpm];
       description = "JavaScript/TypeScript development";
     };
 
     python = {
-      packages = with pkgs; [ python312 python312Packages.pip python312Packages.virtualenv ];
+      packages = with pkgs; [python312 python312Packages.pip python312Packages.virtualenv];
       description = "Python development";
     };
 
     rust = {
-      packages = with pkgs; [ rustc cargo rustfmt clippy ];
+      packages = with pkgs; [rustc cargo rustfmt clippy];
       description = "Rust development";
     };
 
     go = {
-      packages = with pkgs; [ go gopls ];
+      packages = with pkgs; [go gopls];
       description = "Go development";
     };
 
     java = {
-      packages = with pkgs; [ openjdk17 maven gradle ];
+      packages = with pkgs; [openjdk17 maven gradle];
       description = "Java development";
     };
 
     nix = {
-      packages = with pkgs; [ nil nixpkgs-fmt alejandra ];
+      packages = with pkgs; [nil nixpkgs-fmt alejandra];
       description = "Nix development";
     };
   };
 
   # Tool category packages
   toolCategories = {
-    vcs = with pkgs; [ git gh lazygit ];
-    editors = with pkgs; [ neovim ];
-    terminals = with pkgs; [ tmux ];
-    utils = with pkgs; [ ripgrep fd jq yq-go bat eza fzf ];
-    network = with pkgs; [ curl wget httpie ];
-    containers = with pkgs; [ docker-compose ];
+    vcs = with pkgs; [git gh lazygit];
+    editors = with pkgs; [neovim];
+    terminals = with pkgs; [tmux];
+    utils = with pkgs; [ripgrep fd jq yq-go bat eza fzf];
+    network = with pkgs; [curl wget httpie];
+    containers = with pkgs; [docker-compose];
   };
-
-in
-{
+in {
   options.programs.devEnvironment = {
     enable = mkEnableOption "unified development environment";
 
     languages = mkOption {
       type = types.listOf (types.enum (attrNames languageSets));
-      default = [ ];
-      example = [ "javascript" "python" "rust" ];
+      default = [];
+      example = ["javascript" "python" "rust"];
       description = ''
         Programming languages to install toolchains for.
         Available: ${concatStringsSep ", " (attrNames languageSets)}
@@ -103,7 +103,7 @@ in
 
     extraPackages = mkOption {
       type = types.listOf types.package;
-      default = [ ];
+      default = [];
       example = literalExpression "[ pkgs.kubectl pkgs.terraform ]";
       description = "Additional packages to install.";
     };
@@ -199,10 +199,11 @@ in
       enable = true;
       shellAliases = cfg.shellAliases;
       shellInit = concatStringsSep "\n" (mapAttrsToList (name: body: ''
-        ${name}() {
-          ${body}
-        }
-      '') cfg.shellFunctions);
+          ${name}() {
+            ${body}
+          }
+        '')
+        cfg.shellFunctions);
     };
 
     # Environment variables
@@ -247,12 +248,12 @@ in
 
     # Docker (platform-specific)
     virtualisation.docker = mkIf cfg.tools.containers {
-      enable = lib.mkDefault false;  # Must be explicitly enabled per host
+      enable = lib.mkDefault false; # Must be explicitly enabled per host
     };
   };
 
   meta = {
-    maintainers = [ "your-name" ];
-    platforms = [ "darwin" "linux" ];
+    maintainers = ["your-name"];
+    platforms = ["darwin" "linux"];
   };
 }

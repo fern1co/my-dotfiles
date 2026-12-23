@@ -1,8 +1,10 @@
-{ config, lib, pkgs, ... }:
-
-with lib;
-
-let
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+with lib; let
   cfg = config.programs.sketchybar;
 
   # Generate sketchybar configuration script
@@ -32,8 +34,8 @@ let
           update_freq=${toString cfg.modules.clock.updateFreq} \
           icon= \
           script="${pkgs.writeShellScript "clock.sh" ''
-            sketchybar --set $NAME label="$(date '${cfg.modules.clock.format}')"
-          ''}"
+        sketchybar --set $NAME label="$(date '${cfg.modules.clock.format}')"
+      ''}"
     ''}
 
     ${optionalString cfg.modules.battery.enable ''
@@ -42,31 +44,31 @@ let
         --set battery \
           update_freq=${toString cfg.modules.battery.updateFreq} \
           script="${pkgs.writeShellScript "battery.sh" ''
-            PERCENTAGE=$(pmset -g batt | grep -Eo "\d+%" | cut -d% -f1)
-            CHARGING=$(pmset -g batt | grep 'AC Power')
+        PERCENTAGE=$(pmset -g batt | grep -Eo "\d+%" | cut -d% -f1)
+        CHARGING=$(pmset -g batt | grep 'AC Power')
 
-            if [ $PERCENTAGE = "" ]; then
-              exit 0
-            fi
+        if [ $PERCENTAGE = "" ]; then
+          exit 0
+        fi
 
-            if [[ $CHARGING != "" ]]; then
-              ICON="󰂄"
-            else
-              case ''${PERCENTAGE} in
-                9[0-9]|100) ICON="󰁹" ;;
-                8[0-9]) ICON="󰂂" ;;
-                7[0-9]) ICON="󰂁" ;;
-                6[0-9]) ICON="󰂀" ;;
-                5[0-9]) ICON="󰁿" ;;
-                4[0-9]) ICON="󰁾" ;;
-                3[0-9]) ICON="󰁽" ;;
-                2[0-9]) ICON="󰁼" ;;
-                *) ICON="󰁺" ;;
-              esac
-            fi
+        if [[ $CHARGING != "" ]]; then
+          ICON="󰂄"
+        else
+          case ''${PERCENTAGE} in
+            9[0-9]|100) ICON="󰁹" ;;
+            8[0-9]) ICON="󰂂" ;;
+            7[0-9]) ICON="󰂁" ;;
+            6[0-9]) ICON="󰂀" ;;
+            5[0-9]) ICON="󰁿" ;;
+            4[0-9]) ICON="󰁾" ;;
+            3[0-9]) ICON="󰁽" ;;
+            2[0-9]) ICON="󰁼" ;;
+            *) ICON="󰁺" ;;
+          esac
+        fi
 
-            sketchybar --set $NAME icon="$ICON" label="''${PERCENTAGE}%"
-          ''}"
+        sketchybar --set $NAME icon="$ICON" label="''${PERCENTAGE}%"
+      ''}"
     ''}
 
     ${optionalString cfg.modules.wifi.enable ''
@@ -75,13 +77,13 @@ let
         --set wifi \
           update_freq=${toString cfg.modules.wifi.updateFreq} \
           script="${pkgs.writeShellScript "wifi.sh" ''
-            SSID=$(networksetup -getairportnetwork en0 | awk -F': ' '{print $2}')
-            if [ "$SSID" = "" ]; then
-              sketchybar --set $NAME icon=󰖪 label="Disconnected"
-            else
-              sketchybar --set $NAME icon=󰖩 label="$SSID"
-            fi
-          ''}"
+        SSID=$(networksetup -getairportnetwork en0 | awk -F': ' '{print $2}')
+        if [ "$SSID" = "" ]; then
+          sketchybar --set $NAME icon=󰖪 label="Disconnected"
+        else
+          sketchybar --set $NAME icon=󰖩 label="$SSID"
+        fi
+      ''}"
     ''}
 
     # Custom plugins
@@ -90,9 +92,7 @@ let
     # Update all items
     sketchybar --update
   '';
-
-in
-{
+in {
   options.programs.sketchybar = {
     enable = mkEnableOption "SketchyBar status bar";
 
@@ -110,7 +110,7 @@ in
       };
 
       position = mkOption {
-        type = types.enum [ "top" "bottom" ];
+        type = types.enum ["top" "bottom"];
         default = "top";
         description = "Position of the bar on screen.";
       };
@@ -238,7 +238,7 @@ in
   };
 
   config = mkIf cfg.enable {
-    environment.systemPackages = [ cfg.package ];
+    environment.systemPackages = [cfg.package];
 
     # Create sketchybar configuration
     environment.etc."sketchybar/sketchybarrc" = {
@@ -249,7 +249,7 @@ in
     # Launch Agent
     launchd.user.agents.sketchybar = {
       serviceConfig = {
-        ProgramArguments = [ "${cfg.package}/bin/sketchybar" ];
+        ProgramArguments = ["${cfg.package}/bin/sketchybar"];
         RunAtLoad = true;
         KeepAlive = true;
         ProcessType = "Interactive";

@@ -1,8 +1,11 @@
 # Server profile - Configuration for server environments
 # Optimized for headless operation, security, and reliability
-{ config, pkgs, lib, ... }:
-
 {
+  config,
+  pkgs,
+  lib,
+  ...
+}: {
   # SSH configuration for remote access
   services.openssh = {
     enable = true;

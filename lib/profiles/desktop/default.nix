@@ -1,7 +1,10 @@
 # Desktop profile - Base desktop environment configuration
-{ config, pkgs, lib, ... }:
-
 {
+  config,
+  pkgs,
+  lib,
+  ...
+}: {
   # Bluetooth support
   hardware.bluetooth.enable = lib.mkDefault true;
   services.blueman.enable = lib.mkDefault false;
@@ -77,7 +80,7 @@
   };
 
   # Backlight control (`light` was removed from nixpkgs; brightness keys are bound in hyprland)
-  services.udev.packages = [ pkgs.brightnessctl ];
+  services.udev.packages = [pkgs.brightnessctl];
 
   # Fingerprint reader support
   services.fprintd.enable = lib.mkDefault false;

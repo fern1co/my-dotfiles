@@ -3,10 +3,7 @@
 #
 # Usage in home-manager configuration:
 #   imports = [ ../../modules/home-manager ];
-
-{ ... }:
-
-{
+{...}: {
   imports = [
     ./dev-environment.nix
     ./terminal.nix

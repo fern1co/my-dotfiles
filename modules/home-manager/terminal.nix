@@ -1,11 +1,12 @@
 # Home-manager module for terminal configuration
 # Configures Kitty, Alacritty, or WezTerm with consistent theming
-
-{ config, lib, pkgs, ... }:
-
-with lib;
-
-let
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+with lib; let
   cfg = config.programs.terminalConfig;
 
   # Terminal emulator options
@@ -23,14 +24,12 @@ let
       configPath = ".config/wezterm/wezterm.lua";
     };
   };
-
-in
-{
+in {
   options.programs.terminalConfig = {
     enable = mkEnableOption "terminal configuration";
 
     terminal = mkOption {
-      type = types.enum [ "kitty" "alacritty" "wezterm" ];
+      type = types.enum ["kitty" "alacritty" "wezterm"];
       default = "kitty";
       description = "Terminal emulator to configure";
     };
@@ -70,7 +69,7 @@ in
 
   config = mkIf cfg.enable {
     # Install selected terminal
-    home.packages = [ terminalOptions.${cfg.terminal}.package ];
+    home.packages = [terminalOptions.${cfg.terminal}.package];
 
     # Kitty configuration
     programs.kitty = mkIf (cfg.terminal == "kitty") {
@@ -84,7 +83,10 @@ in
       settings = {
         # Appearance
         background_opacity = toString cfg.opacity;
-        disable_ligatures = if cfg.enableLigatures then "never" else "always";
+        disable_ligatures =
+          if cfg.enableLigatures
+          then "never"
+          else "always";
 
         # Window
         hide_window_decorations = "titlebar-only";

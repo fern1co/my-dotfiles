@@ -9,7 +9,7 @@
     domain = null; # Optional: set to your domain name
 
     # SSH configuration
-    sshUser = "root";  # Using root directly since SSH key is configured
+    sshUser = "root"; # Using root directly since SSH key is configured
     sshPort = 22;
     deployUser = "root";
 
@@ -76,7 +76,7 @@
       "desktop/hyprland"
       "homelab"
       "gaming"
-        "server"
+      "server"
     ];
 
     role = "workstation";
@@ -186,7 +186,6 @@
       environment = "development";
       platform = "darwin";
     };
-
 
     macbook-pro2 = {
       hostname = "localhost";

@@ -1,8 +1,10 @@
-{ config, lib, pkgs, ... }:
-
-with lib;
-
-let
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+with lib; let
   cfg = config.services.sure;
 
   # Create a Ruby environment with bundler
@@ -88,7 +90,6 @@ let
     # Start Sidekiq worker
     exec ${rubyEnv}/bin/bundle exec sidekiq
   '';
-
 in {
   options.services.sure = {
     enable = mkEnableOption "Sure personal finance application";
@@ -144,17 +145,19 @@ in {
       redis
       git
       nodejs # Required for asset compilation
-      yarn   # May be needed for JavaScript dependencies
+      yarn # May be needed for JavaScript dependencies
     ];
 
     # PostgreSQL service
     services.postgresql = {
       enable = true;
-      ensureDatabases = [ dbName ];
-      ensureUsers = [{
-        name = dbUser;
-        ensureDBOwnership = true;
-      }];
+      ensureDatabases = [dbName];
+      ensureUsers = [
+        {
+          name = dbUser;
+          ensureDBOwnership = true;
+        }
+      ];
     };
 
     # Redis service for Sure
@@ -179,9 +182,9 @@ in {
     # Setup service - runs once to prepare the application
     systemd.services.sure-setup = {
       description = "Sure Application Setup";
-      wantedBy = [ "multi-user.target" ];
-      after = [ "network.target" "postgresql.service" "redis-sure.service" ];
-      requires = [ "postgresql.service" "redis-sure.service" ];
+      wantedBy = ["multi-user.target"];
+      after = ["network.target" "postgresql.service" "redis-sure.service"];
+      requires = ["postgresql.service" "redis-sure.service"];
 
       serviceConfig = {
         Type = "oneshot";
@@ -230,9 +233,9 @@ in {
     # Web service
     systemd.services.sure-web = {
       description = "Sure Web Server";
-      wantedBy = [ "multi-user.target" ];
-      after = [ "sure-setup.service" ];
-      requires = [ "sure-setup.service" ];
+      wantedBy = ["multi-user.target"];
+      after = ["sure-setup.service"];
+      requires = ["sure-setup.service"];
 
       serviceConfig = {
         Type = "simple";
@@ -247,7 +250,7 @@ in {
         PrivateTmp = true;
         ProtectSystem = "strict";
         ProtectHome = true;
-        ReadWritePaths = [ stateDir ];
+        ReadWritePaths = [stateDir];
       };
 
       path = with pkgs; [
@@ -263,9 +266,9 @@ in {
     # Worker service (Sidekiq)
     systemd.services.sure-worker = {
       description = "Sure Background Worker (Sidekiq)";
-      wantedBy = [ "multi-user.target" ];
-      after = [ "sure-setup.service" ];
-      requires = [ "sure-setup.service" ];
+      wantedBy = ["multi-user.target"];
+      after = ["sure-setup.service"];
+      requires = ["sure-setup.service"];
 
       serviceConfig = {
         Type = "simple";
@@ -280,7 +283,7 @@ in {
         PrivateTmp = true;
         ProtectSystem = "strict";
         ProtectHome = true;
-        ReadWritePaths = [ stateDir ];
+        ReadWritePaths = [stateDir];
       };
 
       path = with pkgs; [

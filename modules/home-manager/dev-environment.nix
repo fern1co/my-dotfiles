@@ -2,18 +2,19 @@
 # Usage in home-manager configuration:
 #   imports = [ ../../modules/home-manager/dev-environment.nix ];
 #   programs.devEnvironment.enable = true;
-
-{ config, lib, pkgs, ... }:
-
-with lib;
-
-let
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+with lib; let
   cfg = config.programs.devEnvironment;
 
   # Language-specific package sets
   languageSets = {
     javascript = {
-      packages = with pkgs; [ nodejs_20 yarn pnpm ];
+      packages = with pkgs; [nodejs_20 yarn pnpm];
       description = "JavaScript/TypeScript development";
     };
 
@@ -27,45 +28,43 @@ let
     };
 
     rust = {
-      packages = with pkgs; [ rustc cargo rustfmt clippy ];
+      packages = with pkgs; [rustc cargo rustfmt clippy];
       description = "Rust development";
     };
 
     go = {
-      packages = with pkgs; [ go gopls ];
+      packages = with pkgs; [go gopls];
       description = "Go development";
     };
 
     java = {
-      packages = with pkgs; [ openjdk17 maven gradle ];
+      packages = with pkgs; [openjdk17 maven gradle];
       description = "Java development";
     };
 
     nix = {
-      packages = with pkgs; [ nil nixpkgs-fmt alejandra ];
+      packages = with pkgs; [nil nixpkgs-fmt alejandra];
       description = "Nix development";
     };
   };
 
   # Tool category packages
   toolCategories = {
-    vcs = with pkgs; [ git gh lazygit ];
+    vcs = with pkgs; [git gh lazygit];
     editors = []; # neovim managed via programs.neovim
-    terminals = with pkgs; [ tmux ];
-    utils = with pkgs; [ ripgrep fd jq yq-go bat eza fzf ];
-    network = with pkgs; [ curl wget httpie ];
-    containers = with pkgs; [ docker-compose lazydocker ];
+    terminals = with pkgs; [tmux];
+    utils = with pkgs; [ripgrep fd jq yq-go bat eza fzf];
+    network = with pkgs; [curl wget httpie];
+    containers = with pkgs; [docker-compose lazydocker];
   };
-
-in
-{
+in {
   options.programs.devEnvironment = {
     enable = mkEnableOption "unified development environment";
 
     languages = mkOption {
       type = types.listOf (types.enum (attrNames languageSets));
-      default = [ ];
-      example = [ "javascript" "python" "rust" ];
+      default = [];
+      example = ["javascript" "python" "rust"];
       description = ''
         Programming languages to install toolchains for.
         Available: ${concatStringsSep ", " (attrNames languageSets)}
@@ -73,17 +72,17 @@ in
     };
 
     tools = {
-      vcs = mkEnableOption "version control tools (git, gh, lazygit)" // { default = true; };
-      editors = mkEnableOption "text editors (neovim)" // { default = true; };
-      terminals = mkEnableOption "terminal multiplexers (tmux)" // { default = true; };
-      utils = mkEnableOption "utility tools (ripgrep, fd, jq, bat, etc)" // { default = true; };
-      network = mkEnableOption "network tools (curl, wget, httpie)" // { default = true; };
-      containers = mkEnableOption "container tools (docker-compose, lazydocker)" // { default = false; };
+      vcs = mkEnableOption "version control tools (git, gh, lazygit)" // {default = true;};
+      editors = mkEnableOption "text editors (neovim)" // {default = true;};
+      terminals = mkEnableOption "terminal multiplexers (tmux)" // {default = true;};
+      utils = mkEnableOption "utility tools (ripgrep, fd, jq, bat, etc)" // {default = true;};
+      network = mkEnableOption "network tools (curl, wget, httpie)" // {default = true;};
+      containers = mkEnableOption "container tools (docker-compose, lazydocker)" // {default = false;};
     };
 
     extraPackages = mkOption {
       type = types.listOf types.package;
-      default = [ ];
+      default = [];
       example = literalExpression "[ pkgs.kubectl pkgs.terraform ]";
       description = "Additional packages to install.";
     };
@@ -135,7 +134,7 @@ in
       description = "Environment variables to set.";
     };
 
-    enableGitConfig = mkEnableOption "basic git configuration" // { default = true; };
+    enableGitConfig = mkEnableOption "basic git configuration" // {default = true;};
   };
 
   config = mkIf cfg.enable {
@@ -162,10 +161,11 @@ in
     # Shell functions
     programs.zsh.initContent = mkIf (cfg.shellFunctions != {}) (
       mkBefore (concatStringsSep "\n" (mapAttrsToList (name: body: ''
-        ${name}() {
-          ${body}
-        }
-      '') cfg.shellFunctions))
+          ${name}() {
+            ${body}
+          }
+        '')
+        cfg.shellFunctions))
     );
 
     # Environment variables (user-defined + language-specific)

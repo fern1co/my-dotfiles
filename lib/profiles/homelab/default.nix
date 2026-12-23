@@ -1,7 +1,10 @@
 # Homelab profile - Self-hosted services
-{ config, pkgs, lib, ... }:
-
 {
+  config,
+  pkgs,
+  lib,
+  ...
+}: {
   imports = [
     ./sure.nix
   ];

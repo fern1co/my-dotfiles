@@ -1,11 +1,12 @@
-{ config, pkgs, lib, ... }:
-
-with lib;
-
-let
-  cfg = config.services.papermc;
-in
 {
+  config,
+  pkgs,
+  lib,
+  ...
+}:
+with lib; let
+  cfg = config.services.papermc;
+in {
   options.services.papermc = {
     enable = mkEnableOption "PaperMC Minecraft Server";
 
@@ -28,8 +29,8 @@ in
     };
 
     serverProperties = mkOption {
-      type = types.attrsOf (types.oneOf [ types.bool types.int types.str ]);
-      default = { };
+      type = types.attrsOf (types.oneOf [types.bool types.int types.str]);
+      default = {};
       example = {
         server-port = 25565;
         gamemode = "survival";
@@ -72,7 +73,7 @@ in
           };
         };
       });
-      default = [ ];
+      default = [];
       example = literalExpression ''
         [
           {
@@ -112,12 +113,12 @@ in
       group = "papermc";
     };
 
-    users.groups.papermc = { };
+    users.groups.papermc = {};
 
     systemd.services.papermc = {
       description = "PaperMC Minecraft Server";
-      wantedBy = [ "multi-user.target" ];
-      after = [ "network.target" ];
+      wantedBy = ["multi-user.target"];
+      after = ["network.target"];
 
       serviceConfig = {
         ExecStart = "${pkgs.jre}/bin/java ${cfg.jvmOpts} -jar ${cfg.package}/lib/papermc/papermc.jar nogui";
@@ -129,7 +130,7 @@ in
         PrivateTmp = true;
         ProtectSystem = "strict";
         ProtectHome = true;
-        ReadWritePaths = [ cfg.dataDir ];
+        ReadWritePaths = [cfg.dataDir];
         NoNewPrivileges = true;
       };
 
@@ -145,24 +146,32 @@ in
         # Generate server.properties
         cat > ${cfg.dataDir}/server.properties << EOF
         ${concatStringsSep "\n" (
-          mapAttrsToList (name: value:
-            "${name}=${
-              if isBool value then (if value then "true" else "false")
+          mapAttrsToList (
+            name: value: "${name}=${
+              if isBool value
+              then
+                (
+                  if value
+                  then "true"
+                  else "false"
+                )
               else toString value
             }"
-          ) cfg.serverProperties
+          )
+          cfg.serverProperties
         )}
         EOF
 
         # Download and install plugins
         ${concatMapStringsSep "\n" (plugin: ''
-          echo "Installing plugin: ${plugin.name}"
-          ${pkgs.curl}/bin/curl -L -o "${cfg.dataDir}/plugins/${plugin.name}.jar" "${plugin.url}"
-          ${optionalString (plugin.sha256 != null) ''
-            echo "Verifying plugin checksum..."
-            echo "${plugin.sha256}  ${cfg.dataDir}/plugins/${plugin.name}.jar" | ${pkgs.coreutils}/bin/sha256sum -c -
-          ''}
-        '') cfg.plugins}
+            echo "Installing plugin: ${plugin.name}"
+            ${pkgs.curl}/bin/curl -L -o "${cfg.dataDir}/plugins/${plugin.name}.jar" "${plugin.url}"
+            ${optionalString (plugin.sha256 != null) ''
+              echo "Verifying plugin checksum..."
+              echo "${plugin.sha256}  ${cfg.dataDir}/plugins/${plugin.name}.jar" | ${pkgs.coreutils}/bin/sha256sum -c -
+            ''}
+          '')
+          cfg.plugins}
 
         # Fix permissions
         chmod -R u+w ${cfg.dataDir}
@@ -170,9 +179,11 @@ in
     };
 
     networking.firewall = mkIf cfg.openFirewall {
-      allowedTCPPorts = [
-        (cfg.serverProperties.server-port or 25565)
-      ] ++ optional (cfg.serverProperties.enable-rcon or false)
+      allowedTCPPorts =
+        [
+          (cfg.serverProperties.server-port or 25565)
+        ]
+        ++ optional (cfg.serverProperties.enable-rcon or false)
         (cfg.serverProperties."rcon.port" or 25575);
 
       allowedUDPPorts = [
