@@ -55,12 +55,20 @@ in {
     ]))
     #gemini-cli
     kubernetes-helm
+    kubectl
   ];
+
+  # nix-darwin replaces /etc/zprofile, so /etc/paths.d (Homebrew) is no longer read
+  environment.systemPath = pkgs.lib.mkAfter ["/opt/homebrew/bin"];
 
   security.pam.services.sudo_local.touchIdAuth = true;
   security.pam.services.sudo_local.reattach = true;
 
-  ids.gids.nixbld = 30000;
+  # Must match the GID the Nix installer used: 350 on newer installs, 30000 on older ones
+  ids.gids.nixbld =
+    if username == "fernando-carbajal"
+    then 350
+    else 30000;
 
   services.aerospace = {
     enable = false;
@@ -211,6 +219,7 @@ in {
 
   fonts.packages = with pkgs; [
     jetbrains-mono
+    nerd-fonts.hack # used by kitty
     sketchybar-app-font
   ];
 

@@ -53,6 +53,12 @@
             configPath = ./lib/darwin/macbook-n1co/configuration.nix;
             username = "fernando.carbajal";
           };
+          # Same setup as macbook-n1co, for the laptop whose user is "fernando-carbajal"
+          macbook-n1co-2 = self.lib.mkDarwin {
+            system = "aarch64-darwin";
+            configPath = ./lib/darwin/macbook-n1co/configuration.nix;
+            username = "fernando-carbajal";
+          };
           macbook-pro = self.lib.mkDarwin {
             system = "x86_64-darwin";
             configPath = ./lib/darwin/macbook-pro/configuration.nix;
