@@ -53,13 +53,18 @@ in {
     yq-go
     packer
     yabaiPackage
-    # obsidian # disabled: nixpkgs unstable DMG unpack regression
+    # obsidian # disabled: nixpkgs unstable DMG unpack regression (installed as a cask below)
     (google-cloud-sdk.withExtraComponents (with pkgs.google-cloud-sdk.components; [
       gke-gcloud-auth-plugin
     ]))
     #gemini-cli
     kubernetes-helm
     kubectl
+    argocd
+    cloudflared
+    mcp-grafana
+    nodejs # node, npm and npx (Claude Code MCP servers)
+    uv # uv and uvx; graphify is installed with `uv tool install graphifyy`
   ];
 
   # nix-darwin replaces /etc/zprofile, so /etc/paths.d (Homebrew) is no longer read
@@ -75,8 +80,12 @@ in {
       "herdr" # terminal version, read by the sketchybar herdr item
     ];
     casks = [
+      "betterdisplay"
+      "claude" # desktop app; the claude CLI is installed separately
       "herdr-app"
       "leapp"
+      "notion"
+      "obsidian"
       "pritunl"
     ];
   };
