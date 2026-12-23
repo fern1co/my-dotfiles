@@ -174,6 +174,21 @@ sudo nixos-rebuild build --flake .
 nix fmt
 ```
 
+### Fix TCC Permissions (macOS only)
+
+After running `darwin-rebuild switch`, yabai and skhd may lose accessibility permissions due to Nix store path changes. Run the fix script:
+
+```bash
+./scripts/fix-tcc-permissions.sh
+```
+
+This script automatically:
+- Cleans up old TCC database entries for yabai and skhd
+- Enables permissions for the current binaries
+- Restarts the TCC daemon and services
+
+See [scripts/README-TCC.md](scripts/README-TCC.md) for detailed documentation and manual steps.
+
 ## 🏗️ Adding a New Machine
 
 1. **Create configuration directory**:
@@ -282,6 +297,42 @@ Per-machine customization in individual configuration files.
 # Remove old generation and retry
 darwin-rebuild switch --flake . --rollback
 ```
+
+### yabai/skhd Not Working After darwin-rebuild (macOS)
+
+**Symptoms:**
+- yabai error: `yabai: could not access accessibility features! abort..`
+- skhd keyboard shortcuts not responding
+- Services appear running but don't function
+
+**Cause:** Nix store path changes after rebuild, leaving old TCC (accessibility) permissions orphaned.
+
+**Quick Fix:**
+```bash
+./scripts/fix-tcc-permissions.sh
+```
+
+**Manual Fix:**
+```bash
+# 1. Get current binary paths
+readlink -f /run/current-system/sw/bin/yabai
+readlink -f /run/current-system/sw/bin/skhd
+
+# 2. View TCC entries
+sudo sqlite3 "/Library/Application Support/com.apple.TCC/TCC.db" \
+  "SELECT client, auth_value FROM access WHERE service='kTCCServiceAccessibility' AND (client LIKE '%yabai%' OR client LIKE '%skhd%');"
+
+# 3. Remove old entries and enable current ones
+sudo tccutil --remove <old-path>
+sudo tccutil --enable <current-path>
+
+# 4. Restart services
+sudo killall tccd
+launchctl kickstart -k gui/$(id -u)/org.nixos.yabai
+launchctl kickstart -k gui/$(id -u)/org.nixos.skhd
+```
+
+See [scripts/README-TCC.md](scripts/README-TCC.md) for detailed documentation.
 
 ### SSH Keys Not Working
 
