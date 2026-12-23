@@ -60,7 +60,7 @@
     nwg-look
     catppuccin-gtk
 
-    claude-code
+    #claude-code
     overskride
   ];
 

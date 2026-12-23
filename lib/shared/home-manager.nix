@@ -84,6 +84,10 @@ in {
       theme = "gnzh";
       plugins = [ "git"];
     };
+    initContent = ''
+      # cd + notify sketchybar git item
+      cdg() { cd "$@" && echo "$PWD" > ~/.cache/git-current && sketchybar --trigger git_update 2>/dev/null; }
+    '';
   };
 
   # direnv with nix integration

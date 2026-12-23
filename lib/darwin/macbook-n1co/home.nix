@@ -11,6 +11,9 @@
     kubectx  # includes kubectx and kubens
   ];
 
+  # Add ~/.local/bin to PATH (claude, and other user-installed tools)
+  home.sessionPath = [ "$HOME/.local/bin" ];
+
   # Kubernetes aliases
   home.shellAliases = {
     k = "kubectl";

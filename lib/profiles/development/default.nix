@@ -26,7 +26,7 @@
     #alejandra
 
     # Debugging and profiling
-    gdb
+    # gdb - Build fails on macOS Darwin
     # valgrind - Broken on macOS, only available on Linux
 
     # Network tools

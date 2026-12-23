@@ -12,7 +12,8 @@ let
 in
 {
   imports = [
-    (import ../../shared/secrets-macbookpro.nix { inherit username; inherit inputs; })
+    # Temporarily disabled until sops keys are configured
+    # (import ../../shared/secrets-macbookpro.nix { inherit username; inherit inputs; })
   ] ++ profileImports; # Import all profiles defined in hosts.nix
 
   nixpkgs.config.allowUnfree = true;
@@ -31,20 +32,22 @@ in
     doppler
     ngrok
     tenv
-    python310
+    python3
     cloudlens
     e1s
     bagels
     #llama-cpp
-    claude-code
+    #claude-code
     gomplate
     yq-go
     packer
     yabai
+    # obsidian # disabled: nixpkgs unstable DMG unpack regression
     (google-cloud-sdk.withExtraComponents (with pkgs.google-cloud-sdk.components; [
       gke-gcloud-auth-plugin
     ]))
-    gemini-cli
+    #gemini-cli
+    kubernetes-helm
   ];
 
   security.pam.services.sudo_local.touchIdAuth = true;
@@ -162,6 +165,11 @@ in
       # Splits
       split_ratio = "0.50";
       auto_balance = "off";
+
+      # Animaciones
+      window_animation_duration = "0.20";
+      window_animation_easing = "ease_out_quint";
+      window_animation_frame_rate = "120";
     };
 
     extraConfig = ''
@@ -169,7 +177,7 @@ in
       sudo yabai --load-sa
       yabai -m signal --add event=dock_did_restart action="sudo yabai --load-sa"
 
-      yabai -m config external_bar all:40:0
+      yabai -m config external_bar all:51:0
 
       # Reglas por aplicacion
       yabai -m rule --add app="^Configuracion del Sistema$" manage=off
@@ -196,6 +204,7 @@ in
 
   fonts.packages = with pkgs; [
     jetbrains-mono
+    sketchybar-app-font
   ];
 
   services.skhd.enable = true;

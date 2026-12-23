@@ -19,7 +19,6 @@
     htop
     neovim
     unzip
-    lunarvim
     tree-sitter
     ripgrep
     cargo
