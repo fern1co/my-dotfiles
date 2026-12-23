@@ -82,6 +82,7 @@ in {
     casks = [
       "betterdisplay"
       "claude" # desktop app; the claude CLI is installed separately
+      "discord"
       "herdr-app"
       "leapp"
       "notion"
