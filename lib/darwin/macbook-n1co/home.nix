@@ -1,5 +1,5 @@
 # Home-manager configuration for macbook-n1co
-{ lib, inputs, username }:{ pkgs, ... }:
+{ lib, inputs, username }:{ config, pkgs, ... }:
 {
   imports = [
     ../../../modules/home-manager/tmux-sessionizer.nix
@@ -13,6 +13,11 @@
 
   # Add ~/.local/bin to PATH (claude, and other user-installed tools)
   home.sessionPath = [ "$HOME/.local/bin" ];
+
+  # SketchyBar: symlink ~/.config/sketchybar straight to the repo (out of store),
+  # so edits apply with `sketchybar --reload` without a rebuild.
+  xdg.configFile."sketchybar".source =
+    config.lib.file.mkOutOfStoreSymlink "/Users/${username}/Documents/DevOps/my-dotfiles/sketchybar";
 
   # Kubernetes aliases
   home.shellAliases = {
