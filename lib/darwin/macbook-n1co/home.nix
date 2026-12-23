@@ -1,4 +1,4 @@
-# Home-manager configuration for macbook-n1co
+# Home-manager configuration for macbook-n1co-2
 {
   lib,
   inputs,
@@ -7,7 +7,11 @@
   config,
   pkgs,
   ...
-}: {
+}: let
+  # Out-of-store symlink into this repo, so edits apply without a rebuild.
+  dotfile = path:
+    config.lib.file.mkOutOfStoreSymlink "/Users/${username}/Documents/DevOps/my-dotfiles/${path}";
+in {
   imports = [
     ../../../modules/home-manager/tmux-sessionizer.nix
   ];
@@ -16,6 +20,7 @@
   home.packages = with pkgs; [
     sqlcmd
     kubectx # includes kubectx and kubens
+    (callPackage ../../packages/claude-powerline.nix {})
   ];
 
   # Add ~/.local/bin to PATH (claude, and other user-installed tools)
@@ -23,8 +28,44 @@
 
   # SketchyBar: symlink ~/.config/sketchybar straight to the repo (out of store),
   # so edits apply with `sketchybar --reload` without a rebuild.
-  xdg.configFile."sketchybar".source =
-    config.lib.file.mkOutOfStoreSymlink "/Users/${username}/Documents/DevOps/my-dotfiles/sketchybar";
+  xdg.configFile."sketchybar".source = dotfile "sketchybar";
+
+  # Herdr (TUI) and Herdr app: linked item by item, never the whole directory,
+  # because both write state (sessions, sockets, PR data) next to their config.
+  # See herdr-app/README.md.
+  xdg.configFile."herdr/config.toml".source = dotfile "herdr/config.toml";
+  xdg.configFile."herdr-app/keys.json".source = dotfile "herdr-app/keys.json";
+  xdg.configFile."herdr-app/settings.json".source = dotfile "herdr-app/settings.json";
+  xdg.configFile."herdr-app/layouts/mission.json".source = dotfile "herdr-app/layouts/mission.json";
+  xdg.configFile."herdr-app/themes/tokyo-night.json".source = dotfile "herdr-app/themes/tokyo-night.json";
+  xdg.configFile."herdr-app/mods/mission".source = dotfile "herdr-app/mods/mission";
+  xdg.configFile."herdr-app/mods/prefix".source = dotfile "herdr-app/mods/prefix";
+  xdg.configFile."herdr-app/mods/pr-flow".source = dotfile "herdr-app/mods/pr-flow";
+  home.file.".local/bin/cc-herdr".source = dotfile "herdr/bin/cc-herdr";
+  home.file.".local/bin/herdr-migrate-agents.sh".source = dotfile "herdr/bin/herdr-migrate-agents.sh";
+
+  # Claude Code statusline. ~/.claude/claude-powerline.json, if present, wins over this.
+  xdg.configFile."claude-powerline/config.json".text = builtins.toJSON {
+    theme = "tokyo-night"; # same palette as sketchybar
+    display.style = "powerline";
+  };
+
+  # Claude Code writes to settings.json itself, so it can't be a read-only link:
+  # add the statusline only when none is set, and keep everything else.
+  home.activation.claudePowerline = lib.hm.dag.entryAfter ["writeBoundary"] ''
+    settings="$HOME/.claude/settings.json"
+    if [ ! -s "$settings" ]; then
+      run mkdir -p "$HOME/.claude"
+      [ -n "''${DRY_RUN:-}" ] || echo '{}' > "$settings"
+    fi
+    if updated=$(${pkgs.jq}/bin/jq \
+      --arg cmd "/etc/profiles/per-user/${username}/bin/claude-powerline" \
+      '.statusLine //= {type: "command", command: $cmd}' "$settings"); then
+      [ -n "''${DRY_RUN:-}" ] || printf '%s\n' "$updated" > "$settings"
+    else
+      warnEcho "Could not read $settings; claude-powerline was not enabled"
+    fi
+  '';
 
   # Kubernetes aliases
   home.shellAliases = {

@@ -1,0 +1,18 @@
+{
+  "id": "mission-window", "type": "row", "titlebar": "none", "window_blur": true, "terminal_opacity": 1, "theme": "moss", "preview": "mods/mission/preview.svg",
+  "font": "JetBrains Mono", "ui_font": "JetBrains Mono", "font_size": 12,
+  "background": "#03090660", "terminal_padding": [12, 12],
+  "colors": {"background":"#050d0860", "foreground":"#c1d9c4", "canvas":"#03090660", "chrome":"#03090660", "border":"#234b32", "accent":"#99ffa9"},
+  "divider": {"width": 1, "color": "border"},
+  "children": [
+    {"id": "mission-root", "type": "column", "resizable": false, "children": [
+      {"id":"mission-top", "type":"block", "size":{"px":32}, "window_drag":true, "content":{"mod":"mission", "props":{"role":"top"}}},
+      {"id":"mission-content", "type":"column", "padding":[10,20], "gap":12, "resizable":false, "children":[
+        {"id":"mission-live", "type":"block", "size":{"weight":1}, "content":{"tab":"active", "pane":{"gap":12,"radius":0,"background":"#050d08","border":{"width":1,"color":"#416b48"},"focus":{"width":1,"color":"#99ffa9"},"header":{"height":38,"position":"top","reveal":"always","content":{"mod":"mission","props":{"role":"pane"}}},"lone":true}}},
+        {"id":"mission-grid", "type":"block", "size":{"px":278}, "content":{"mod":"mission", "props":{"role":"grid"}}}
+      ]},
+      {"id":"mission-footer", "type":"block", "size":{"px":30}, "content":{"mod":"mission", "props":{"role":"footer"}}}
+    ]},
+    {"id": "pr-flow", "type": "block", "size": {"px": 340}, "min": 280, "max": 560, "content": {"mod": "pr-flow"}}
+  ]
+}

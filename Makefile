@@ -19,12 +19,12 @@ help:
 # Build and switch to new configuration
 switch:
 	@echo "🚀 Building and switching to new configuration..."
-	sudo darwin-rebuild switch --flake .#macbook-n1co
+	sudo darwin-rebuild switch --flake .#macbook-n1co-2
 
 # Build without switching
 build:
 	@echo "🔨 Building configuration..."
-	darwin-rebuild build --flake .#macbook-n1co
+	darwin-rebuild build --flake .#macbook-n1co-2
 
 # Check flake
 check:

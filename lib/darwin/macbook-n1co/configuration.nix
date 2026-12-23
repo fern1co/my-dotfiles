@@ -10,11 +10,15 @@
   # Determine which Darwin host we're using based on system architecture
   # This assumes this config is used by aarch64 and x86_64 generic hosts
   hosts = import ../../../hosts.nix;
-  hostConfig = hosts.darwin.macbook-n1co;
+  hostConfig = hosts.darwin.macbook-n1co-2;
 
   # Load profiles from host configuration
   profileLoader = import ../../profiles/default.nix;
   profileImports = profileLoader {profiles = hostConfig.profiles;};
+
+  # SIP stays enabled on this laptop (macOS 27), so yabai runs without its
+  # scripting addition and with a patch that makes `space --focus` work.
+  yabaiPackage = pkgs.callPackage ../../packages/yabai-macos27 {};
 in {
   imports =
     [
@@ -48,19 +52,50 @@ in {
     gomplate
     yq-go
     packer
-    yabai
-    # obsidian # disabled: nixpkgs unstable DMG unpack regression
+    yabaiPackage
+    # obsidian # disabled: nixpkgs unstable DMG unpack regression (installed as a cask below)
     (google-cloud-sdk.withExtraComponents (with pkgs.google-cloud-sdk.components; [
       gke-gcloud-auth-plugin
     ]))
     #gemini-cli
     kubernetes-helm
+    kubectl
+    argocd
+    cloudflared
+    mcp-grafana
+    nodejs # node, npm and npx (Claude Code MCP servers)
+    uv # uv and uvx; graphify is installed with `uv tool install graphifyy`
   ];
+
+  # nix-darwin replaces /etc/zprofile, so /etc/paths.d (Homebrew) is no longer read
+  environment.systemPath = pkgs.lib.mkAfter ["/opt/homebrew/bin"];
+
+  # Leapp and the Herdr app are not in nixpkgs, the pinned nixpkgs has no herdr, and
+  # its pritunl-client sets up no app or background service on macOS. Homebrew itself
+  # must already be installed; anything installed with brew by hand is left alone.
+  homebrew = {
+    enable = true;
+    onActivation.cleanup = "none";
+    brews = [
+      "herdr" # terminal version, read by the sketchybar herdr item
+    ];
+    casks = [
+      "betterdisplay"
+      "claude" # desktop app; the claude CLI is installed separately
+      "discord"
+      "herdr-app"
+      "leapp"
+      "notion"
+      "obsidian"
+      "pritunl"
+    ];
+  };
 
   security.pam.services.sudo_local.touchIdAuth = true;
   security.pam.services.sudo_local.reattach = true;
 
-  ids.gids.nixbld = 30000;
+  # Must match the GID the Nix installer used: 350 on newer installs, 30000 on older ones
+  ids.gids.nixbld = 350;
 
   services.aerospace = {
     enable = false;
@@ -138,11 +173,14 @@ in {
     };
   };
 
+  # Keep spaces in a fixed order so alt-1..6 always go to the same one
+  system.defaults.dock.mru-spaces = false;
+
   # Habilitar yabai y skhd
   services.yabai = {
     enable = true;
-    package = pkgs.yabai;
-    enableScriptingAddition = true; # Requiere deshabilitar SIP
+    package = yabaiPackage;
+    enableScriptingAddition = false; # Requiere deshabilitar SIP
     config = {
       # Layout
       layout = "bsp";
@@ -180,10 +218,6 @@ in {
     };
 
     extraConfig = ''
-      # Cargar scripting addition (necesario para space focus, window move, etc.)
-      sudo yabai --load-sa
-      yabai -m signal --add event=dock_did_restart action="sudo yabai --load-sa"
-
       yabai -m config external_bar all:51:0
 
       # Reglas por aplicacion
@@ -211,6 +245,7 @@ in {
 
   fonts.packages = with pkgs; [
     jetbrains-mono
+    nerd-fonts.hack # used by kitty
     sketchybar-app-font
   ];
 
