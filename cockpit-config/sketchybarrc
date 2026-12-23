@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# ~/.config/sketchybar/sketchybarrc
+# V3 — Cockpit / HUD
+
+CONFIG_DIR="$HOME/.config/sketchybar"
+PLUGIN_DIR="$CONFIG_DIR/plugins"
+ITEM_DIR="$CONFIG_DIR/items"
+
+source "$CONFIG_DIR/colors.sh"
+source "$CONFIG_DIR/icons.sh"
+
+export FONT_MONO="JetBrains Mono"
+export FONT_GLYPH="sketchybar-app-font"
+
+# ── BAR ────────────────────────────────────────────────────
+sketchybar --bar height=44                  \
+                 position=top               \
+                 padding_left=14            \
+                 padding_right=14           \
+                 color=$BG                  \
+                 corner_radius=0            \
+                 border_width=1             \
+                 border_color=$BRACKET_NEON \
+                 blur_radius=0              \
+                 sticky=on                  \
+                 y_offset=0                 \
+                 margin=0                   \
+                 topmost=window
+
+# ── DEFAULTS ───────────────────────────────────────────────
+sketchybar --default updates=when_shown                                   \
+                     drawing=on                                           \
+                     icon.font="$FONT_GLYPH:Regular:13.0"                 \
+                     icon.color=$FG                                       \
+                     icon.padding_left=8                                  \
+                     icon.padding_right=4                                 \
+                     label.font="$FONT_MONO:Bold:11.0"                    \
+                     label.color=$FG                                      \
+                     label.padding_left=2                                 \
+                     label.padding_right=8                                \
+                     padding_left=2                                       \
+                     padding_right=2                                      \
+                     background.height=32                                 \
+                     background.corner_radius=0                           \
+                     background.border_width=1                            \
+                     background.color=$TRANSPARENT                        \
+                     background.border_color=$TRANSPARENT
+
+# ── ITEMS ──────────────────────────────────────────────────
+source "$ITEM_DIR/workspaces.sh"
+source "$ITEM_DIR/front_app.sh"
+source "$ITEM_DIR/clock.sh"
+
+# Right side (orden de derecha a izquierda visualmente)
+source "$ITEM_DIR/battery.sh"
+source "$ITEM_DIR/brightness.sh"
+source "$ITEM_DIR/wifi.sh"
+source "$ITEM_DIR/disk.sh"
+source "$ITEM_DIR/ram.sh"
+source "$ITEM_DIR/cpu.sh"
+source "$ITEM_DIR/claude.sh"
+source "$ITEM_DIR/k8s.sh"
+source "$ITEM_DIR/git.sh"
+
+sketchybar --update
+
+echo "[sketchybar] V3 Cockpit loaded"
