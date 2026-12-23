@@ -208,6 +208,9 @@ in {
 
     programs.neovim = mkIf cfg.tools.editors {
       enable = true;
+      # Set explicitly: the Home Manager default is now false
+      withRuby = mkDefault true;
+      withPython3 = mkDefault true;
       viAlias = true;
       vimAlias = true;
     };

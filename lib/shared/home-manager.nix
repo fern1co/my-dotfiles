@@ -98,16 +98,14 @@ in {
   };
 
   # Git configuration with project-specific settings
-  programs.git =
-    pkgs.lib.recursiveUpdate git
-    {
-      enable = true;
-      userName = git.userName;
-      userEmail = git.userEmail;
-      extraConfig = {
-        credential.helper = "store";
-      };
+  programs.git = {
+    enable = true;
+    settings = {
+      user.name = git.userName;
+      user.email = git.userEmail;
+      credential.helper = "store";
     };
+  };
 
   # K9s with custom plugins
   programs.k9s = {
