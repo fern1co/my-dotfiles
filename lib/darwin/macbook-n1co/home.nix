@@ -1,4 +1,4 @@
-# Home-manager configuration for macbook-n1co
+# Home-manager configuration for macbook-n1co-2
 {
   lib,
   inputs,

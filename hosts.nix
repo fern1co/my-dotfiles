@@ -172,10 +172,10 @@
       environment = "development";
       platform = "darwin";
     };
-    macbook-n1co = {
+    macbook-n1co-2 = {
       hostname = "localhost";
       system = "aarch64-darwin";
-      username = "fernando.carbajal";
+      username = "fernando-carbajal";
 
       profiles = [
         "base"

@@ -10,19 +10,15 @@
   # Determine which Darwin host we're using based on system architecture
   # This assumes this config is used by aarch64 and x86_64 generic hosts
   hosts = import ../../../hosts.nix;
-  hostConfig = hosts.darwin.macbook-n1co;
+  hostConfig = hosts.darwin.macbook-n1co-2;
 
   # Load profiles from host configuration
   profileLoader = import ../../profiles/default.nix;
   profileImports = profileLoader {profiles = hostConfig.profiles;};
 
-  # The laptop on macOS 27 keeps SIP enabled, so yabai runs there without its
+  # SIP stays enabled on this laptop (macOS 27), so yabai runs without its
   # scripting addition and with a patch that makes `space --focus` work.
-  yabaiWithSip = username == "fernando-carbajal";
-  yabaiPackage =
-    if yabaiWithSip
-    then pkgs.callPackage ../../packages/yabai-macos27 {}
-    else pkgs.yabai;
+  yabaiPackage = pkgs.callPackage ../../packages/yabai-macos27 {};
 in {
   imports =
     [
@@ -73,10 +69,7 @@ in {
   security.pam.services.sudo_local.reattach = true;
 
   # Must match the GID the Nix installer used: 350 on newer installs, 30000 on older ones
-  ids.gids.nixbld =
-    if username == "fernando-carbajal"
-    then 350
-    else 30000;
+  ids.gids.nixbld = 350;
 
   services.aerospace = {
     enable = false;
@@ -155,13 +148,13 @@ in {
   };
 
   # Keep spaces in a fixed order so alt-1..6 always go to the same one
-  system.defaults.dock.mru-spaces = pkgs.lib.mkIf yabaiWithSip false;
+  system.defaults.dock.mru-spaces = false;
 
   # Habilitar yabai y skhd
   services.yabai = {
     enable = true;
     package = yabaiPackage;
-    enableScriptingAddition = !yabaiWithSip; # Requiere deshabilitar SIP
+    enableScriptingAddition = false; # Requiere deshabilitar SIP
     config = {
       # Layout
       layout = "bsp";
@@ -199,11 +192,6 @@ in {
     };
 
     extraConfig = ''
-      ${pkgs.lib.optionalString (!yabaiWithSip) ''
-        # Cargar scripting addition (necesario para space focus, window move, etc.)
-        sudo yabai --load-sa
-        yabai -m signal --add event=dock_did_restart action="sudo yabai --load-sa"
-      ''}
       yabai -m config external_bar all:51:0
 
       # Reglas por aplicacion
