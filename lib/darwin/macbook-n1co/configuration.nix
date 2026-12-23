@@ -65,13 +65,17 @@ in {
   # nix-darwin replaces /etc/zprofile, so /etc/paths.d (Homebrew) is no longer read
   environment.systemPath = pkgs.lib.mkAfter ["/opt/homebrew/bin"];
 
-  # Leapp is not in nixpkgs, and its pritunl-client sets up no app or background
-  # service on macOS. Homebrew itself must already be installed; anything installed
-  # with brew by hand is left alone.
+  # Leapp and the Herdr app are not in nixpkgs, the pinned nixpkgs has no herdr, and
+  # its pritunl-client sets up no app or background service on macOS. Homebrew itself
+  # must already be installed; anything installed with brew by hand is left alone.
   homebrew = {
     enable = true;
     onActivation.cleanup = "none";
+    brews = [
+      "herdr" # terminal version, read by the sketchybar herdr item
+    ];
     casks = [
+      "herdr-app"
       "leapp"
       "pritunl"
     ];
