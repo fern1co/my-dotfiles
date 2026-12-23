@@ -27,15 +27,12 @@ jobs:
 
   build-darwin-configs:
     name: Build Darwin Configurations
-    runs-on: ${{ matrix.runner }}
+    # Nix no longer ships x86_64-darwin installers, so Intel hosts are built
+    # on the ARM runner through Rosetta (extra-platforms below).
+    runs-on: macos-latest
     strategy:
       matrix:
-        include:
-          - { config: macbook-n1co, runner: macos-latest }
-          - { config: aarch64, runner: macos-latest }
-          # x86_64-darwin hosts need an Intel runner
-          - { config: x86_64, runner: macos-15-intel }
-          - { config: macbook-pro, runner: macos-15-intel }
+        config: [macbook-n1co, aarch64, x86_64, macbook-pro]
       fail-fast: false
     steps:
       - name: Checkout repository
@@ -46,6 +43,7 @@ jobs:
         with:
           extra_nix_config: |
             experimental-features = nix-command flakes
+            extra-platforms = x86_64-darwin
             access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
 
       - name: Build ${{ matrix.config }} configuration
