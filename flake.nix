@@ -54,6 +54,8 @@
                 system = "x86_64-darwin";
                 configPath = ./lib/darwin/macbook-pro/configuration.nix;
                 username = "fcarbajalm07";
+                # Personal git identity for this machine (matches macbook-pro/home.nix)
+                git = { userName = "ferock"; userEmail = "ferock07@gmail.com"; };
             };
         };
 

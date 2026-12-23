@@ -99,6 +99,7 @@ let
   # List packages installed in system profile. To search, run:
   # $ nix search wget
   environment.systemPackages = with pkgs; [
+    brightnessctl
     neovim # Do not forget to add an editor to edit configuration.nix! The Nano editor is also installed by default.
     wget
     git
@@ -175,8 +176,15 @@ let
     enable = true;
     enableSSHSupport = true;
   };
-  programs.light.enable = true;
-  programs.light.brightnessKeys.enable = true;
+  # Backlight: `light` was removed from nixpkgs; brightnessctl + actkbd keep the brightness keys working
+  services.udev.packages = [ pkgs.brightnessctl ];
+  services.actkbd = {
+    enable = true;
+    bindings = [
+      { keys = [ 224 ]; events = [ "key" ]; command = "${pkgs.brightnessctl}/bin/brightnessctl set 10%-"; }
+      { keys = [ 225 ]; events = [ "key" ]; command = "${pkgs.brightnessctl}/bin/brightnessctl set 10%+"; }
+    ];
+  };
 
 
   programs.hyprland.enable = true;
@@ -201,7 +209,6 @@ let
   services.libinput.enable = true;
   services.blueman.enable = false;
 
-  services.actkbd.enable = true;
   services.fprintd.enable = true;
   services.fprintd.tod.enable = true;
   services.fprintd.tod.driver = pkgs.libfprint-2-tod1-goodix;

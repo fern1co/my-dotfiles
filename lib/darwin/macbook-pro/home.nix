@@ -191,6 +191,9 @@
           CLICOLOR = 1;
         };
   };
+  # This host has its own kitty config below; disable the shared terminal module
+  programs.terminalConfig.enable = lib.mkForce false;
+
   programs.kitty = {
     enable = true;
         font = {

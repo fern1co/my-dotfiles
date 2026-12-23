@@ -44,7 +44,7 @@ mkDarwin = {
     inherit system;
     modules = [
         # Import the machine-specific configuration
-        (import configPath { inherit inputs username; })
+        (import configPath { inherit inputs username system; })
 
         # Enable sops-nix for secrets management
         inputs.sops-nix.darwinModules.sops
@@ -132,7 +132,7 @@ mkNixos = {
               homeConfigPath = configDir + "/home.nix";
               hasHomeConfig = builtins.pathExists homeConfigPath;
             in {
-              #home.stateVersion = "24.11";
+              home.stateVersion = lib.mkDefault "24.11";
 
               imports = [
                 # Sops secrets for home-manager
@@ -193,10 +193,10 @@ mkDigitalOceanImage = {
 
         # Configure home-manager for the specified user
         # Note: Minimal configuration for server deployment
-        home-manager.users."${username}" = { pkgs, ... }: {
+        home-manager.users."${username}" = { pkgs, lib, ... }: {
           imports = [
             # DigitalOcean-specific home configuration
-            (import ./nixos/digitalocean/home.nix)
+            (import ./nixos/digitalocean/home.nix { inherit lib inputs username; })
             # Sops secrets for home-manager
             inputs.sops-nix.homeManagerModules.sops
           ];

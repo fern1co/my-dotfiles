@@ -1,4 +1,4 @@
-{ inputs, username }:{ pkgs, ... }:
+{ inputs, username, ... }:{ pkgs, ... }:
 
 let
   # Import host metadata

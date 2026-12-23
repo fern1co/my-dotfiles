@@ -1,4 +1,4 @@
-{ inputs, username }:{ pkgs, system, ... }:
+{ inputs, username, ... }:{ pkgs, system, ... }:
 
 let
   # Determine which Darwin host we're using based on system architecture
