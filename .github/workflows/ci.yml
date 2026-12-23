@@ -13,10 +13,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
 
       - name: Install Nix
-        uses: cachix/install-nix-action@v25
+        uses: cachix/install-nix-action@v32.1.0
         with:
           extra_nix_config: |
             experimental-features = nix-command flakes
@@ -27,17 +27,22 @@ jobs:
 
   build-darwin-configs:
     name: Build Darwin Configurations
-    runs-on: macos-latest
+    runs-on: ${{ matrix.runner }}
     strategy:
       matrix:
-        config: [aarch64, x86_64, macbook-pro]
+        include:
+          - { config: macbook-n1co, runner: macos-latest }
+          - { config: aarch64, runner: macos-latest }
+          # x86_64-darwin hosts need an Intel runner
+          - { config: x86_64, runner: macos-15-intel }
+          - { config: macbook-pro, runner: macos-15-intel }
       fail-fast: false
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
 
       - name: Install Nix
-        uses: cachix/install-nix-action@v25
+        uses: cachix/install-nix-action@v32.1.0
         with:
           extra_nix_config: |
             experimental-features = nix-command flakes
@@ -58,10 +63,10 @@ jobs:
       fail-fast: false
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
 
       - name: Install Nix
-        uses: cachix/install-nix-action@v25
+        uses: cachix/install-nix-action@v32.1.0
         with:
           extra_nix_config: |
             experimental-features = nix-command flakes
@@ -79,7 +84,7 @@ jobs:
     if: github.ref == 'refs/heads/main'
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
 
       - name: Free up disk space
         run: |
@@ -88,7 +93,7 @@ jobs:
           sudo rm -rf /opt/ghc
 
       - name: Install Nix
-        uses: cachix/install-nix-action@v25
+        uses: cachix/install-nix-action@v32.1.0
         with:
           extra_nix_config: |
             experimental-features = nix-command flakes
@@ -110,33 +115,28 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
 
       - name: Install Nix
-        uses: cachix/install-nix-action@v25
+        uses: cachix/install-nix-action@v32.1.0
         with:
           extra_nix_config: |
             experimental-features = nix-command flakes
             access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
 
       - name: Check Nix formatting
-        run: |
-          # Check if alejandra is available, otherwise skip
-          if nix run nixpkgs#alejandra -- --version > /dev/null 2>&1; then
-            nix run nixpkgs#alejandra -- --check .
-          else
-            echo "Alejandra not available, skipping format check"
-          fi
+        # Uses the flake's pinned formatter (alejandra), same as `nix fmt -- .` locally
+        run: nix fmt -- --check .
 
   deploy-check:
     name: Check Deployment Configuration
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
 
       - name: Install Nix
-        uses: cachix/install-nix-action@v25
+        uses: cachix/install-nix-action@v32.1.0
         with:
           extra_nix_config: |
             experimental-features = nix-command flakes
