@@ -15,6 +15,14 @@
   # Load profiles from host configuration
   profileLoader = import ../../profiles/default.nix;
   profileImports = profileLoader {profiles = hostConfig.profiles;};
+
+  # The laptop on macOS 27 keeps SIP enabled, so yabai runs there without its
+  # scripting addition and with a patch that makes `space --focus` work.
+  yabaiWithSip = username == "fernando-carbajal";
+  yabaiPackage =
+    if yabaiWithSip
+    then pkgs.callPackage ../../packages/yabai-macos27 {}
+    else pkgs.yabai;
 in {
   imports =
     [
@@ -48,7 +56,7 @@ in {
     gomplate
     yq-go
     packer
-    yabai
+    yabaiPackage
     # obsidian # disabled: nixpkgs unstable DMG unpack regression
     (google-cloud-sdk.withExtraComponents (with pkgs.google-cloud-sdk.components; [
       gke-gcloud-auth-plugin
@@ -146,11 +154,14 @@ in {
     };
   };
 
+  # Keep spaces in a fixed order so alt-1..6 always go to the same one
+  system.defaults.dock.mru-spaces = pkgs.lib.mkIf yabaiWithSip false;
+
   # Habilitar yabai y skhd
   services.yabai = {
     enable = true;
-    package = pkgs.yabai;
-    enableScriptingAddition = true; # Requiere deshabilitar SIP
+    package = yabaiPackage;
+    enableScriptingAddition = !yabaiWithSip; # Requiere deshabilitar SIP
     config = {
       # Layout
       layout = "bsp";
@@ -188,10 +199,11 @@ in {
     };
 
     extraConfig = ''
-      # Cargar scripting addition (necesario para space focus, window move, etc.)
-      sudo yabai --load-sa
-      yabai -m signal --add event=dock_did_restart action="sudo yabai --load-sa"
-
+      ${pkgs.lib.optionalString (!yabaiWithSip) ''
+        # Cargar scripting addition (necesario para space focus, window move, etc.)
+        sudo yabai --load-sa
+        yabai -m signal --add event=dock_did_restart action="sudo yabai --load-sa"
+      ''}
       yabai -m config external_bar all:51:0
 
       # Reglas por aplicacion
