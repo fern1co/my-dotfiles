@@ -130,8 +130,8 @@
         listener = [
           {
             timeout = 150; # 2.5min
-            on-timeout = "light -S 10 && light -O";
-            on-resume = "light -I";
+            on-timeout = "brightnessctl -s set 10%"; # save current level, dim
+            on-resume = "brightnessctl -r";           # restore saved level
           }
           {
             timeout = 900; # 15min

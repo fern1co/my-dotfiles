@@ -40,6 +40,9 @@
 
   # Desktop applications
   environment.systemPackages = with pkgs; [
+    # Backlight control
+    brightnessctl
+
     # Browsers
     brave
 
@@ -73,9 +76,8 @@
     enableSSHSupport = true;
   };
 
-  # Light control
-  programs.light.enable = lib.mkDefault true;
-  programs.light.brightnessKeys.enable = lib.mkDefault true;
+  # Backlight control (`light` was removed from nixpkgs; brightness keys are bound in hyprland)
+  services.udev.packages = [ pkgs.brightnessctl ];
 
   # Fingerprint reader support
   services.fprintd.enable = lib.mkDefault false;
