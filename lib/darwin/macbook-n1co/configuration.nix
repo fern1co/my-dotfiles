@@ -81,6 +81,7 @@ in {
     ];
     casks = [
       "betterdisplay"
+      "brave-browser"
       "claude" # desktop app; the claude CLI is installed separately
       "discord"
       "herdr-app"
