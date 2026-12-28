@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# cc-herdr — lanza un agente Claude en su propio workspace de herdr (reemplaza `claude agents`).
+#
+#   cc-herdr <repo-path> <branch> [prompt...]   # worktree nuevo + workspace + claude
+#   cc-herdr --here <label> [prompt...]         # workspace en el cwd actual, sin worktree
+#
+# Ejemplos:
+#   cc-herdr ~/code/mi-repo feat-login "implementá el login"
+#   cc-herdr --here "revisar alertas"
+set -euo pipefail
+
+[ "${HERDR_ENV:-}" = "1" ] || { echo "cc-herdr: corré esto dentro de herdr" >&2; exit 1; }
+command -v jq >/dev/null || { echo "cc-herdr: falta jq" >&2; exit 1; }
+
+slug() {
+  printf '%s' "$1" | tr '[:upper:]' '[:lower:]' | tr -cs 'a-z0-9' '-' \
+    | sed -e 's/^-*//' -e 's/-*$//' -e 's/^[^a-z]/a&/' | cut -c1-32
+}
+
+if [ "${1:-}" = "--here" ]; then
+  label="${2:?uso: cc-herdr --here <label> [prompt...]}"; shift 2
+  json=$(herdr workspace create --cwd "$PWD" --label "$label" --no-focus)
+else
+  repo="${1:?uso: cc-herdr <repo-path> <branch> [prompt...]}"
+  branch="${2:?falta <branch>}"; shift 2
+  label="$branch"
+  json=$(herdr worktree create --cwd "$repo" --branch "$branch" --label "$label" --no-focus)
+fi
+
+pane=$(jq -r '.result.root_pane.pane_id // empty' <<<"$json")
+ws=$(jq -r '.result.workspace.workspace_id // empty' <<<"$json")
+[ -n "$pane" ] || { echo "cc-herdr: no pude crear el pane: $json" >&2; exit 1; }
+
+name=$(slug "$label")
+herdr agent start "$name" --kind claude --pane "$pane" >/dev/null \
+  || echo "cc-herdr: el agente arrancó bloqueado; revisalo con: herdr agent read $name"
+
+if [ $# -gt 0 ]; then
+  herdr agent prompt "$name" "$*" >/dev/null
+fi
+
+printf 'workspace %s · agente %s\n  seguimiento: herdr agent get %s | herdr agent read %s\n' \
+  "$ws" "$name" "$name" "$name"

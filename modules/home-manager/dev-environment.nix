@@ -156,7 +156,11 @@ in {
     ];
 
     # Shell configuration
-    home.shellAliases = cfg.shellAliases;
+    # lsd defines its own ls/ll, which would conflict with these
+    home.shellAliases =
+      if config.programs.lsd.enable
+      then removeAttrs cfg.shellAliases ["ls" "ll"]
+      else cfg.shellAliases;
 
     # Shell functions
     programs.zsh.initContent = mkIf (cfg.shellFunctions != {}) (
@@ -204,6 +208,9 @@ in {
 
     programs.neovim = mkIf cfg.tools.editors {
       enable = true;
+      # Set explicitly: the Home Manager default is now false
+      withRuby = mkDefault true;
+      withPython3 = mkDefault true;
       viAlias = true;
       vimAlias = true;
     };

@@ -1,0 +1,332 @@
+diff --git a/src/manifest.m b/src/manifest.m
+index af3ea7b6f..d7c35ad66 100644
+--- a/src/manifest.m
++++ b/src/manifest.m
+@@ -69,6 +69,7 @@
+ #include "message.h"
+ #include "display.h"
+ #include "space.h"
++#include "space_gesture_payload.h"
+ #include "window.h"
+ #include "process_manager.h"
+ #include "application.h"
+@@ -91,6 +92,7 @@
+ #include "process_manager.c"
+ #include "application.c"
+ #include "display_manager.c"
++#include "space_gesture_payload.c"
+ #include "space_manager.c"
+ #include "window_manager.c"
+ #include "mouse_handler.c"
+diff --git a/src/space_gesture_payload.c b/src/space_gesture_payload.c
+new file mode 100644
+index 000000000..b52e7c738
+--- /dev/null
++++ b/src/space_gesture_payload.c
+@@ -0,0 +1,223 @@
++#pragma clang diagnostic push
++#pragma clang diagnostic ignored "-Wdeprecated-declarations"
++#pragma pack(push, 1)
++typedef struct {
++    uint32_t size;
++    uint32_t type;
++    uint32_t options;
++    uint8_t  depth;
++    uint8_t  reserved[3];
++} space_hid_event;
++
++typedef struct {
++    space_hid_event base;
++    int32_t  position_x;
++    int32_t  position_y;
++    int32_t  position_z;
++    uint32_t swipe_mask;
++    uint16_t gesture_motion;
++    uint16_t gesture_flavor;
++    int32_t  swipe_progress;
++} space_hid_gesture;
++
++typedef struct {
++    space_hid_event base;
++    int32_t velocity_x;
++    int32_t velocity_y;
++    int32_t velocity_z;
++} space_hid_velocity;
++
++typedef struct {
++    uint64_t timestamp;
++    uint64_t sender_id;
++    uint32_t options;
++    uint32_t attribute_length;
++    uint32_t event_count;
++} space_hid_queue;
++#pragma pack(pop)
++
++enum {
++    space_event_dock_control = 30,
++    space_event_gesture      = 29,
++    space_hid_dock_swipe     = 23,
++    space_hid_fluid_gesture  = 23,
++    space_hid_velocity_type  = 9,
++    space_gesture_horizontal = 1,
++    space_gesture_dock       = 3,
++    space_phase_began        = 1,
++    space_phase_changed      = 2,
++    space_phase_ended        = 4,
++};
++
++enum {
++    space_field_event_type             = 55,
++    space_field_gesture_hid_type       = 110,
++    space_field_gesture_swipe_motion   = 123,
++    space_field_gesture_swipe_progress = 124,
++    space_field_gesture_position_x     = 125,
++    space_field_gesture_velocity_x     = 129,
++    space_field_gesture_phase          = 132,
++    space_field_gesture_phase_alias    = 134,
++    space_field_gesture_zoom_delta_y   = 138,
++    space_field_source_timestamp       = 169,
++    space_field_raw_iohid_payload      = 4205,
++};
++
++static int32_t space_fixed_16_16(double value)
++{
++    int32_t fixed = (int32_t)(value * 65536.0);
++    if (fixed == 0 && value != 0.0) return value > 0.0 ? 1 : -1;
++    return fixed;
++}
++
++//
++// NOTE: macOS 27 validates the gesture against this queue record. Without it the event is accepted
++// and silently dropped, which is what made `space --focus` a no-op. Only the terminal phase carries
++// velocity, which is what commits the switch.
++//
++static uint8_t *space_gesture_create_payload(CGEventRef event, int phase, double sign, size_t *out_length)
++{
++    bool with_velocity = phase == space_phase_ended;
++    size_t length = sizeof(space_hid_queue) + sizeof(space_hid_gesture);
++    if (with_velocity) length += sizeof(space_hid_velocity);
++
++    uint8_t *payload = calloc(1, length);
++    if (!payload) return NULL;
++
++    space_hid_queue *queue = (space_hid_queue *) payload;
++    uint64_t timestamp = CGEventGetTimestamp(event);
++    queue->timestamp = timestamp ? timestamp : mach_absolute_time();
++    queue->event_count = with_velocity ? 2 : 1;
++
++    space_hid_gesture *gesture = (space_hid_gesture *)(payload + sizeof(space_hid_queue));
++    gesture->base.size = sizeof(space_hid_gesture);
++    gesture->base.type = space_hid_fluid_gesture;
++    gesture->base.options = (uint32_t)(phase << 24);
++    gesture->position_x = space_fixed_16_16(0.1);
++    gesture->gesture_motion = space_gesture_horizontal;
++    gesture->gesture_flavor = space_gesture_dock;
++    gesture->swipe_progress = space_fixed_16_16(sign * 0.000016);
++
++    if (with_velocity) {
++        space_hid_velocity *velocity = (space_hid_velocity *)(payload + sizeof(space_hid_queue) + sizeof(space_hid_gesture));
++        velocity->base.size = sizeof(space_hid_velocity);
++        velocity->base.type = space_hid_velocity_type;
++        velocity->base.depth = 1;
++        velocity->velocity_x = space_fixed_16_16(sign * 9999.0);
++    }
++
++    *out_length = length;
++    return payload;
++}
++
++//
++// NOTE: Field 4205 has no setter, so the payload is appended to the event's serialized form as a
++// length-prefixed record and the result reparsed.
++//
++static CGEventRef space_gesture_augment(CGEventRef event, int phase, double sign)
++{
++    CFDataRef data = CGEventCreateData(kCFAllocatorDefault, event);
++    if (!data) return NULL;
++
++    const uint8_t *bytes = CFDataGetBytePtr(data);
++    CFIndex length = CFDataGetLength(data);
++    if (length < 4 || bytes[0] != 0 || bytes[1] != 0 || bytes[2] != 0 || bytes[3] != 2) {
++        CFRelease(data);
++        return NULL;
++    }
++
++    size_t payload_length = 0;
++    uint8_t *payload = space_gesture_create_payload(event, phase, sign, &payload_length);
++    if (!payload) {
++        CFRelease(data);
++        return NULL;
++    }
++
++    size_t new_length = (size_t) length + 4 + payload_length;
++    uint8_t *new_bytes = malloc(new_length);
++    if (!new_bytes) {
++        free(payload);
++        CFRelease(data);
++        return NULL;
++    }
++
++    memcpy(new_bytes, bytes, length);
++    new_bytes[length]     = (uint8_t)(payload_length >> 8);
++    new_bytes[length + 1] = (uint8_t) payload_length;
++    new_bytes[length + 2] = (uint8_t)(space_field_raw_iohid_payload >> 8);
++    new_bytes[length + 3] = (uint8_t) space_field_raw_iohid_payload;
++    memcpy(new_bytes + length + 4, payload, payload_length);
++
++    free(payload);
++    CFRelease(data);
++
++    CFDataRef new_data = CFDataCreate(kCFAllocatorDefault, new_bytes, (CFIndex) new_length);
++    free(new_bytes);
++    if (!new_data) return NULL;
++
++    CGEventRef result = CGEventCreateFromData(kCFAllocatorDefault, new_data);
++    CFRelease(new_data);
++    return result;
++}
++
++//
++// NOTE: The posted sign is read through the natural scrolling preference on macOS 27, so which sign
++// moves towards the next space depends on that setting.
++//
++static double space_gesture_sign(int direction)
++{
++    Boolean valid = false;
++    Boolean natural = CFPreferencesGetAppBooleanValue(CFSTR("com.apple.swipescrolldirection"),
++                                                      kCFPreferencesAnyApplication, &valid);
++
++    double sign = direction > 0 ? -1.0 : 1.0;
++    return (!valid || natural) ? sign : -sign;
++}
++
++static bool space_gesture_post_phase(int phase, double sign)
++{
++    CGEventRef event = CGEventCreate(NULL);
++    if (!event) return false;
++
++    CGEventSetIntegerValueField(event, (CGEventField) space_field_event_type, space_event_dock_control);
++    CGEventSetIntegerValueField(event, (CGEventField) space_field_gesture_hid_type, space_hid_dock_swipe);
++    CGEventSetIntegerValueField(event, (CGEventField) space_field_gesture_phase, phase);
++    CGEventSetIntegerValueField(event, (CGEventField) space_field_gesture_phase_alias, phase);
++    CGEventSetIntegerValueField(event, (CGEventField) space_field_gesture_swipe_motion, space_gesture_horizontal);
++    CGEventSetDoubleValueField(event,  (CGEventField) space_field_gesture_swipe_progress, sign * 0.000016);
++    CGEventSetDoubleValueField(event,  (CGEventField) space_field_gesture_position_x, 0.1);
++    CGEventSetDoubleValueField(event,  (CGEventField) space_field_gesture_zoom_delta_y, 3.0);
++    CGEventSetDoubleValueField(event,  (CGEventField) space_field_source_timestamp, (double) mach_absolute_time());
++    if (phase == space_phase_ended) {
++        CGEventSetDoubleValueField(event, (CGEventField) space_field_gesture_velocity_x, sign * 9999.0);
++    }
++
++    CGEventRef augmented = space_gesture_augment(event, phase, sign);
++    CFRelease(event);
++    if (!augmented) return false;
++
++    CGEventRef companion = CGEventCreate(NULL);
++    if (!companion) {
++        CFRelease(augmented);
++        return false;
++    }
++    CGEventSetIntegerValueField(companion, (CGEventField) space_field_event_type, space_event_gesture);
++
++    CGEventPost(kCGSessionEventTap, augmented);
++    CGEventPost(kCGSessionEventTap, companion);
++
++    CFRelease(augmented);
++    CFRelease(companion);
++
++    return true;
++}
++
++bool space_gesture_swipe(int direction)
++{
++    double sign = space_gesture_sign(direction);
++
++    return space_gesture_post_phase(space_phase_began, sign)
++        && space_gesture_post_phase(space_phase_changed, sign)
++        && space_gesture_post_phase(space_phase_ended, sign);
++}
++#pragma clang diagnostic pop
+diff --git a/src/space_gesture_payload.h b/src/space_gesture_payload.h
+new file mode 100644
+index 000000000..6b8c1da11
+--- /dev/null
++++ b/src/space_gesture_payload.h
+@@ -0,0 +1,10 @@
++#ifndef SPACE_GESTURE_PAYLOAD_H
++#define SPACE_GESTURE_PAYLOAD_H
++
++//
++// Posts a synthesized dock swipe towards the next or previous space. A direction of 1 moves towards
++// a higher Mission Control index, -1 towards a lower one.
++//
++bool space_gesture_swipe(int direction);
++
++#endif
+diff --git a/src/space_manager.c b/src/space_manager.c
+index 9d5bef29e..d91d63b85 100644
+--- a/src/space_manager.c
++++ b/src/space_manager.c
+@@ -955,24 +955,48 @@ bool space_manager_focus_space_using_gesture(uint32_t new_did, uint64_t new_sid)
+     // https://github.com/thenickdude/wacom-driver-fix/blob/bdfda9a788934c88d09d31ea6a42664b9ba1471e/Readme.md
+     // Technique first observed in practice, and reverse-engineered from, BetterTouchTool.
+     //
++    bool synthesized = false;
+ 
+-    CGEventRef event_dock_control = CGEventCreate(NULL);
+-    if (!event_dock_control) return false;
++    //
++    // NOTE: Steps are posted back to back. A pause between them lets the Dock drop a step, leaving
++    // the switch short of the destination.
++    //
++    if (workspace_is_macos_goldengate()) {
++        int direction = (new_index - cur_index) > 0 ? 1 : -1;
+ 
+-    float sign = (new_index - cur_index) > 0 ? 1.0 : -1.0;
+-    CGEventSetIntegerValueField(event_dock_control, /* kCGSEventTypeField            */  55, /* kCGSEventDockControl       */ 30);
+-    CGEventSetIntegerValueField(event_dock_control, /* kCGEventGestureHIDType        */ 110, /* kIOHIDEventTypeDockSwipe   */ 23);
+-    CGEventSetIntegerValueField(event_dock_control, /* kCGEventGestureSwipeMotion    */ 123, /* kCGGestureMotionHorizontal */  1);
+-    CGEventSetDoubleValueField(event_dock_control,  /* kCGEventGestureSwipeProgress  */ 124, sign);
+-    CGEventSetDoubleValueField(event_dock_control,  /* kCGEventGestureSwipeVelocityX */ 129, sign * 9999.0);
++        synthesized = true;
++        for (int i = 0; i < count; ++i) {
++            if (!space_gesture_swipe(direction)) {
++                synthesized = false;
++                break;
++            }
++        }
++    } else {
++        CGEventRef event_dock_control = CGEventCreate(NULL);
++        if (event_dock_control) {
++            synthesized = true;
++
++            float sign = (new_index - cur_index) > 0 ? 1.0 : -1.0;
++            CGEventSetIntegerValueField(event_dock_control, /* kCGSEventTypeField            */  55, /* kCGSEventDockControl       */ 30);
++            CGEventSetIntegerValueField(event_dock_control, /* kCGEventGestureHIDType        */ 110, /* kIOHIDEventTypeDockSwipe   */ 23);
++            CGEventSetIntegerValueField(event_dock_control, /* kCGEventGestureSwipeMotion    */ 123, /* kCGGestureMotionHorizontal */  1);
++            CGEventSetDoubleValueField(event_dock_control,  /* kCGEventGestureSwipeProgress  */ 124, sign);
++            CGEventSetDoubleValueField(event_dock_control,  /* kCGEventGestureSwipeVelocityX */ 129, sign * 9999.0);
++
++            for (int i = 0; i < count; ++i) {
++                CGEventSetIntegerValueField(event_dock_control, /* kCGEventGesturePhase */ 132, /* kCGSGesturePhaseBegan */ 1);
++                CGEventPost(kCGSessionEventTap, event_dock_control);
++                CGEventSetIntegerValueField(event_dock_control, /* kCGEventGesturePhase */ 132, /* kCGSGesturePhaseEnded */ 4);
++                CGEventPost(kCGSessionEventTap, event_dock_control);
++            }
++            CFRelease(event_dock_control);
++        }
++    }
+ 
+-    for (int i = 0; i < count; ++i) {
+-        CGEventSetIntegerValueField(event_dock_control, /* kCGEventGesturePhase */ 132, /* kCGSGesturePhaseBegan */ 1);
+-        CGEventPost(kCGSessionEventTap, event_dock_control);
+-        CGEventSetIntegerValueField(event_dock_control, /* kCGEventGesturePhase */ 132, /* kCGSGesturePhaseEnded */ 4);
+-        CGEventPost(kCGSessionEventTap, event_dock_control);
++    if (!synthesized) {
++        __atomic_store_n(&__pending_synthesized_gesture, false, __ATOMIC_RELEASE);
++        return false;
+     }
+-    CFRelease(event_dock_control);
+ 
+     if (focus_display) {
+         display_manager_set_active_display_id(new_did);

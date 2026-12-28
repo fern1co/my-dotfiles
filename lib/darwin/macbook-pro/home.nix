@@ -225,9 +225,9 @@
   # programming
   programs.git = {
     enable = true;
-    userName = "ferock";
-    userEmail = "ferock07@gmail.com";
-    extraConfig = {
+    settings = {
+      user.name = "ferock";
+      user.email = "ferock07@gmail.com";
       github.user = "ferock";
       init = {defaultBranch = "main";};
       diff = {external = "${pkgs.difftastic}/bin/difft";};

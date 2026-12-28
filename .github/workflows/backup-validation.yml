@@ -96,11 +96,16 @@ jobs:
           "*.env"
         )
         
+        # Files that belong in the repo: the sops-encrypted secrets (checked in the
+        # next step), their example, and the code that handles them
+        allowed='^\./(secrets/secrets\.yaml(\.example)?|scripts/setup-secrets\.sh|lib/.*/secrets[a-z-]*\.nix)$'
+        
         found_sensitive=false
         for pattern in "${sensitive_patterns[@]}"; do
-          if find . -name "$pattern" -not -path "./.git/*" | grep -q .; then
+          matches=$(find . -type f -name "$pattern" -not -path "./.git/*" | grep -vE "$allowed" || true)
+          if [ -n "$matches" ]; then
             echo "⚠️ Found potentially sensitive files matching: $pattern"
-            find . -name "$pattern" -not -path "./.git/*"
+            echo "$matches"
             found_sensitive=true
           fi
         done
@@ -133,8 +138,8 @@ jobs:
         if [ -f "secrets/secrets.yaml" ]; then
           echo "✅ Encrypted secrets file found"
           
-          # Verify file is encrypted
-          if head -1 secrets/secrets.yaml | grep -q "sops:"; then
+          # Verify file is encrypted (sops appends its metadata at the end)
+          if grep -q "^sops:" secrets/secrets.yaml && grep -q "mac: ENC\[" secrets/secrets.yaml; then
             echo "✅ secrets.yaml appears to be encrypted"
           else
             echo "❌ secrets.yaml does not appear to be encrypted"
